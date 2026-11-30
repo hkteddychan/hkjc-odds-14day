@@ -1,0 +1,25 @@
+{
+  "generated_at_hkt": "2026-11-30 18:00:58（香港時間）",
+  "finished_at_hkt": "2026-11-30 18:02:04（香港時間）",
+  "sources": {
+    "hkjc_graphql": "https://info.cld.hkjc.com/graphql/base/",
+    "hkjc_front": "https://bet.hkjc.com/ch/football",
+    "tipsme_list": "https://tipsme.hk/odds",
+    "tipsme_match": "https://tipsme.hk/match/{id}/odds"
+  },
+  "official_batches": {
+    "HAD_HDC_HIL_1": "2026-11-30 18:01:00（香港時間）",
+    "HAD_HDC_HIL_2": "2026-11-30 18:01:03（香港時間）",
+    "HAD_HDC_HIL_3": "2026-11-30 18:01:05（香港時間）",
+    "HAD_HDC_HIL_4": "2026-11-30 18:01:07（香港時間）",
+    "HAD_HDC_HIL_5": "2026-11-30 18:01:10（香港時間）"
+  },
+  "n_official": 44,
+  "n_with_hdc": 27,
+  "n_with_overseas": 20,
+  "unmatched_frontEndIds": [
+    "FB9858",
+    "FB9679"
+  ],
+  "timezone": "Asia/Hong_Kong"
+}

@@ -1,0 +1,10 @@
+# 14-day HKJC odds comparison test. Do not deploy until an already-available
+# Cloudflare account / Worker target is confirmed. Do not bind this to an
+# unrelated existing workers.dev hostname.
+name = "hkjc-odds-14day"
+main = "src/worker.js"
+compatibility_date = "2026-11-30"
+
+# Optional once a dedicated Worker exists (12:00 香港時間 = 04:00 UTC):
+# [triggers]
+# crons = ["0 4 * * *"]
