@@ -67,9 +67,21 @@
     .highlist { margin: 0; padding-left: 1.15rem; }
     .highlist li { margin: .25rem 0; }
     footer { border-top: 1px solid var(--rule); padding: 1.5rem 1.25rem 2.5rem; color: var(--muted); font-size: .8rem; }
+      .filters { background: #fffdf7; border: 1px solid var(--rule); padding: 1rem 1.05rem; margin: 0 0 1.25rem; }
+    .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .6rem; align-items: end; }
+    .filter-grid label { display: grid; gap: .25rem; font-size: .85rem; color: var(--muted); }
+    .filter-grid input, .filter-grid select { font: inherit; padding: .45rem .5rem; border: 1px solid var(--rule); background: #fff; color: var(--ink); }
+    .filter-grid .check { display: flex; align-items: center; gap: .4rem; padding: .45rem 0; }
+    .filter-grid button { padding: .45rem .75rem; border: 1px solid var(--band); background: var(--band); color: var(--cream); cursor: pointer; }
+    .filter-count { margin-top: .5rem; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--rule); }
+    table.odds { min-width: 520px; border-collapse: separate; border-spacing: 0; }
+    table.odds thead th { position: sticky; top: 0; background: #fffdf7; z-index: 1; }
+    table.odds tbody th { position: sticky; left: 0; background: #fffdf7; z-index: 0; }
     @media (max-width: 640px) {
       .card-h { flex-direction: column; gap: .4rem; }
       table.odds tbody th { width: 30%; }
+      .table-wrap { border: none; }
     }
   </style>
 </head>
@@ -79,7 +91,7 @@
       <p class="kicker">14 日測試　2026-11-30 至 2026-12-14</p>
       <h1>馬會足智彩高低水對比</h1>
       <p class="lead">官方讓球盤對同一盤口外圍亞洲盤水位。只標盤口對比，不是派彩保證，實際以馬會公布為準。</p>
-      <p class="stamp">頁面生成：<strong>2026-11-30 18:05:55（香港時間）</strong><br>
+      <p class="stamp">頁面生成：<strong>2026-11-30 19:03:18（香港時間）</strong><br>
       官方 GraphQL 擷取：<strong>2026-11-30 18:01:00（香港時間） 至 2026-11-30 18:01:10（香港時間）</strong><br>
       Tipsme 公開頁擷取：<strong>2026-11-30 18:00:58（香港時間） 至 2026-11-30 18:02:04（香港時間）</strong><br>
       本頁共 44 場；其中 27 場有官方讓球主盤，23 場完成同一盤口外圍比較。</p>
@@ -96,6 +108,17 @@
         <li>官方盤口的 updateAt 是 GraphQL 傳回的時間，部分未開賽場次可能較舊；外圍 Tipsme 的 lastUpdatedTime 無時區標示，按香港時間解讀。兩組時間未必相同，開賽後尤其明顯。</li>
       </ul>
     </section>
+    <section class="filters" aria-label="篩選賽事">
+      <h2>篩選賽事</h2>
+      <div class="filter-grid">
+        <label>搜尋<input id="match-search" type="search" placeholder="隊名、聯賽、編號" autocomplete="off"></label>
+        <label>狀態<select id="status-filter"><option value="all">全部狀態</option><option value="FIRSTHALFCOMPLETED">中場</option><option value="MATCHVOIDED">賽事作廢</option><option value="PREEVENT">未開賽</option></select></label>
+        <label>日期<select id="date-filter"><option value="all">全部日期</option><option value="2026-11-29">2026-11-29</option><option value="2026-11-30">2026-11-30</option><option value="2026-12-01">2026-12-01</option><option value="2026-12-02">2026-12-02</option><option value="2026-12-03">2026-12-03</option><option value="2026-12-04">2026-12-04</option></select></label>
+        <label class="check"><input type="checkbox" id="high-only"> 只看高水</label>
+        <button type="button" id="reset-filters">重設</button>
+      </div>
+      <p id="filter-count" aria-live="polite" class="filter-count">顯示全部 44 場</p>
+    </section>
     <section class="block">
       <h2>本次高水一覽（未開賽、同一盤口差 ≥ ＋0.05）</h2>
       <ul class='highlist'><li><a href="#FB9859">12 月 01 日（週二）18:00 · 柏雷素爾 vs 河內公安 · 主隊 柏雷素爾 · 球半/兩 · 馬會水位 0.88／外圍 0.70（差 +0.17）</a></li>
@@ -110,8 +133,7 @@
 <li><a href="#FB9863">12 月 01 日（週二）20:15 · 柔佛DT vs 大田市民 · 主隊 柔佛DT · 一球 · 馬會水位 0.86／外圍 0.81（差 +0.05）</a></li>
 <li><a href="#FB9886">12 月 03 日（週四）11:00 · 聖荷西地震 vs 侯斯頓戴拿模 · 客隊 侯斯頓戴拿模 · 平/半 · 馬會水位 1.09／外圍 1.04（差 +0.05）</a></li></ul>
     </section>
-    <section class="block"><h2>今日已開賽或進行中</h2><div class="cards">
-<article class="card" id="FB9858">
+    <section class="block"><h2>今日已開賽或進行中</h2><div class="cards"><article class="card" id="FB9858" data-status="FIRSTHALFCOMPLETED" data-date="2026-11-30" data-league="國際賽" data-high="false" data-search="fb9858 塞浦路斯女足 盧森堡女足 cyprus women luxembourg women 國際賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9858</span> · 國際賽 · <time>11 月 30 日（週一）17:00</time></p>
@@ -121,6 +143,7 @@
     <span class="status live">中場</span>
   </header>
   
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -147,14 +170,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：未對上外圍公開頁。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 17:48:59（香港時間）。外圍時間：無。</p>
   
   <ul class="notes"><li>未在 Tipsme 公開賽事表對上同一場，故無外圍讓球比較。</li></ul>
 </article>
 </div></section>
-    <section class="block"><h2>今晚至明日中午前未開賽</h2><div class="cards">
-<article class="card" id="FB9866">
+    <section class="block"><h2>今晚至明日中午前未開賽</h2><div class="cards"><article class="card" id="FB9866" data-status="PREEVENT" data-date="2026-11-30" data-league="國際賽" data-high="true" data-search="fb9866 意大利女足u23 葡萄牙女足u23 italy women u23 portugal women u23 國際賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9866</span> · 國際賽 · <time>11 月 30 日（週一）21:30</time></p>
@@ -164,6 +187,7 @@
     <span class="status pre">未開賽</span>
   </header>
   <div class="waterline">意大利女足U23 <span class="badge low">低水</span>　葡萄牙女足U23 <span class="badge high">高水</span></div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -196,14 +220,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：同一盤口的平*（平博／Pinnacle，Tipsme 轉寫）最新水位。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:00:04（香港時間）。外圍時間：2026-11-30 17:57:07（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116797/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   <p class="times">同一盤口外圍共 9 間：主水位 0.86–0.94，客水位 0.77–0.91。</p>
   
 </article>
 
-
-<article class="card" id="FB9822">
+<article class="card" id="FB9822" data-status="PREEVENT" data-date="2026-12-01" data-league="俄羅斯超級聯賽" data-high="false" data-search="fb9822 法高爾佛羅內什 莫斯科斯巴達 fakel voronezh spartak moscow 俄羅斯超級聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9822</span> · 俄羅斯超級聯賽 · <time>12 月 01 日（週二）00:30</time></p>
@@ -213,6 +237,7 @@
     <span class="status pre">未開賽</span>
   </header>
   <div class="waterline">法高爾佛羅內什 <span class="badge near">近水</span>　莫斯科斯巴達 <span class="badge low">低水</span></div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -245,14 +270,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：同一盤口的平*（平博／Pinnacle，Tipsme 轉寫）最新水位。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-27 19:30:01（香港時間）。外圍時間：2026-11-30 17:59:25（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116779/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   <p class="times">同一盤口外圍共 9 間：主水位 0.89–0.98，客水位 0.87–0.95。</p>
   
 </article>
 
-
-<article class="card" id="FB9867">
+<article class="card" id="FB9867" data-status="PREEVENT" data-date="2026-12-01" data-league="國際賽" data-high="true" data-search="fb9867 德國女足u23 美國女足u23 germany women u23 usa women u23 國際賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9867</span> · 國際賽 · <time>12 月 01 日（週二）01:15</time></p>
@@ -262,6 +287,7 @@
     <span class="status pre">未開賽</span>
   </header>
   <div class="waterline">德國女足U23 <span class="badge low">低水</span>　美國女足U23 <span class="badge high">高水</span></div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -294,14 +320,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：同一盤口的平*（平博／Pinnacle，Tipsme 轉寫）最新水位。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:00:04（香港時間）。外圍時間：2026-11-30 17:59:28（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116798/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   <p class="times">同一盤口外圍共 11 間：主水位 0.79–0.97，客水位 0.82–0.93。</p>
   
 </article>
 
-
-<article class="card" id="FB9781">
+<article class="card" id="FB9781" data-status="PREEVENT" data-date="2026-12-01" data-league="意大利甲組聯賽" data-high="false" data-search="fb9781 萊切 阿特蘭大 lecce atalanta 意大利甲組聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9781</span> · 意大利甲組聯賽 · <time>12 月 01 日（週二）01:30</time></p>
@@ -311,6 +337,7 @@
     <span class="status pre">未開賽</span>
   </header>
   <div class="waterline">萊切 <span class="badge near">近水</span>　阿特蘭大 <span class="badge low">低水</span></div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -343,14 +370,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：同一盤口僅得 1x* 報價（非平*），樣本很薄。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-27 19:30:01（香港時間）。外圍時間：2026-11-30 18:00:01（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116780/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   <p class="times">同一盤口外圍共 1 間：主水位 0.82–0.82，客水位 1.15–1.15。</p>
   
 </article>
 
-
-<article class="card" id="FB9782">
+<article class="card" id="FB9782" data-status="PREEVENT" data-date="2026-12-01" data-league="丹麥超級聯賽" data-high="false" data-search="fb9782 奧丹斯 洛斯查蘭特 odense nordsjaelland 丹麥超級聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9782</span> · 丹麥超級聯賽 · <time>12 月 01 日（週二）02:00</time></p>
@@ -360,6 +387,7 @@
     <span class="status pre">未開賽</span>
   </header>
   <div class="waterline">奧丹斯 <span class="badge low">低水</span>　洛斯查蘭特 <span class="badge near">近水</span></div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -392,14 +420,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：同一盤口的平*（平博／Pinnacle，Tipsme 轉寫）最新水位。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-27 19:30:01（香港時間）。外圍時間：2026-11-30 17:59:58（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116782/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   <p class="times">同一盤口外圍共 7 間：主水位 0.73–0.85，客水位 0.93–1.07。</p>
   
 </article>
 
-
-<article class="card" id="FB9829">
+<article class="card" id="FB9829" data-status="PREEVENT" data-date="2026-12-01" data-league="挪威超級聯賽" data-high="false" data-search="fb9829 利尼史特朗 咸卡 lillestrom ham-kam 挪威超級聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9829</span> · 挪威超級聯賽 · <time>12 月 01 日（週二）02:00</time></p>
@@ -409,6 +437,7 @@
     <span class="status pre">未開賽</span>
   </header>
   <div class="waterline">利尼史特朗 <span class="badge low">低水</span>　咸卡 <span class="badge near">近水</span></div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -441,14 +470,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：同一盤口的平*（平博／Pinnacle，Tipsme 轉寫）最新水位。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-27 19:30:01（香港時間）。外圍時間：2026-11-30 17:58:40（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116781/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   <p class="times">同一盤口外圍共 13 間：主水位 0.95–1.05，客水位 0.70–0.88。</p>
   
 </article>
 
-
-<article class="card" id="FB9889">
+<article class="card" id="FB9889" data-status="PREEVENT" data-date="2026-12-01" data-league="國際賽" data-high="false" data-search="fb9889 蘇格蘭女足u23 法國女足u23 scotland women u23 france women u23 國際賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9889</span> · 國際賽 · <time>12 月 01 日（週二）03:00</time></p>
@@ -458,6 +487,7 @@
     <span class="status pre">未開賽</span>
   </header>
   
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -478,14 +508,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：馬會未有可用讓球主盤。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 13:49:38（香港時間）。外圍時間：2026-11-30 18:01:52（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116828/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   
   
 </article>
 
-
-<article class="card" id="FB9890">
+<article class="card" id="FB9890" data-status="PREEVENT" data-date="2026-12-01" data-league="國際賽" data-high="false" data-search="fb9890 英格蘭女足u23 比利時女足u23 england women u23 belgium women u23 國際賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9890</span> · 國際賽 · <time>12 月 01 日（週二）03:00</time></p>
@@ -495,6 +525,7 @@
     <span class="status pre">未開賽</span>
   </header>
   
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -515,14 +546,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：馬會未有可用讓球主盤。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 13:49:43（香港時間）。外圍時間：2026-11-30 18:01:12（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116827/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   
   
 </article>
 
-
-<article class="card" id="FB9783">
+<article class="card" id="FB9783" data-status="PREEVENT" data-date="2026-12-01" data-league="西班牙乙組聯賽" data-high="true" data-search="fb9783 奧維多 幸運切爾達 oviedo celta fortuna 西班牙乙組聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9783</span> · 西班牙乙組聯賽 · <time>12 月 01 日（週二）03:30</time></p>
@@ -532,6 +563,7 @@
     <span class="status pre">未開賽</span>
   </header>
   <div class="waterline">奧維多 <span class="badge low">低水</span>　幸運切爾達 <span class="badge high">高水</span></div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -564,14 +596,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：同一盤口僅得 1x* 報價（非平*），樣本很薄。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-27 19:30:01（香港時間）。外圍時間：2026-11-30 17:58:33（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116783/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   <p class="times">同一盤口外圍共 1 間：主水位 1.23–1.23，客水位 0.68–0.68。</p>
   
 </article>
 
-
-<article class="card" id="FB9735">
+<article class="card" id="FB9735" data-status="PREEVENT" data-date="2026-12-01" data-league="意大利甲組聯賽" data-high="false" data-search="fb9735 卡利亞里 ac米蘭 cagliari ac milan 意大利甲組聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9735</span> · 意大利甲組聯賽 · <time>12 月 01 日（週二）03:45</time></p>
@@ -581,6 +613,7 @@
     <span class="status pre">未開賽</span>
   </header>
   <div class="waterline">卡利亞里 <span class="badge near">近水</span>　AC米蘭 <span class="badge low">低水</span></div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -613,14 +646,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：同一盤口的平*（平博／Pinnacle，Tipsme 轉寫）最新水位。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-27 19:30:01（香港時間）。外圍時間：2026-11-30 17:58:03（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116784/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   <p class="times">同一盤口外圍共 13 間：主水位 0.73–0.90，客水位 0.99–1.10。</p>
   
 </article>
 
-
-<article class="card" id="FB9743">
+<article class="card" id="FB9743" data-status="PREEVENT" data-date="2026-12-01" data-league="西班牙甲組聯賽" data-high="false" data-search="fb9743 愛斯賓奴 基達菲 espanyol getafe 西班牙甲組聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9743</span> · 西班牙甲組聯賽 · <time>12 月 01 日（週二）04:00</time></p>
@@ -630,6 +663,7 @@
     <span class="status pre">未開賽</span>
   </header>
   <div class="waterline">愛斯賓奴 <span class="badge low">低水</span>　基達菲 <span class="badge near">近水</span></div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -662,14 +696,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：同一盤口的平*（平博／Pinnacle，Tipsme 轉寫）最新水位。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-27 19:30:01（香港時間）。外圍時間：2026-11-30 18:00:10（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116785/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   <p class="times">同一盤口外圍共 3 間：主水位 0.78–0.82，客水位 1.08–1.21。</p>
   
 </article>
 
-
-<article class="card" id="FB9745">
+<article class="card" id="FB9745" data-status="PREEVENT" data-date="2026-12-01" data-league="葡萄牙超級聯賽" data-high="false" data-search="fb9745 ac卡薩比亞 布拉加 casa pia ac braga 葡萄牙超級聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9745</span> · 葡萄牙超級聯賽 · <time>12 月 01 日（週二）04:15</time></p>
@@ -679,6 +713,7 @@
     <span class="status pre">未開賽</span>
   </header>
   
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -699,14 +734,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：馬會未有可用讓球主盤。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-27 19:30:01（香港時間）。外圍時間：2026-11-30 17:59:37（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116787/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   
   
 </article>
 
-
-<article class="card" id="FB9746">
+<article class="card" id="FB9746" data-status="PREEVENT" data-date="2026-12-01" data-league="葡萄牙超級聯賽" data-high="false" data-search="fb9746 賓菲加 法馬利卡奧 benfica famalicao 葡萄牙超級聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9746</span> · 葡萄牙超級聯賽 · <time>12 月 01 日（週二）04:15</time></p>
@@ -716,6 +751,7 @@
     <span class="status pre">未開賽</span>
   </header>
   <div class="waterline">賓菲加 <span class="badge low">低水</span>　法馬利卡奧 <span class="badge near">近水</span></div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -748,14 +784,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：同一盤口的平*（平博／Pinnacle，Tipsme 轉寫）最新水位。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-27 19:30:01（香港時間）。外圍時間：2026-11-30 17:58:26（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116786/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   <p class="times">同一盤口外圍共 13 間：主水位 0.80–0.91，客水位 0.83–1.02。</p>
   
 </article>
 
-
-<article class="card" id="FB9855">
+<article class="card" id="FB9855" data-status="PREEVENT" data-date="2026-12-01" data-league="烏拉圭盃" data-high="false" data-search="fb9855 達奴比奧 拿斯派達斯青年 danubio juventud las piedras 烏拉圭盃">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9855</span> · 烏拉圭盃 · <time>12 月 01 日（週二）07:27</time></p>
@@ -765,6 +801,7 @@
     <span class="status pre">未開賽</span>
   </header>
   <div class="waterline">達奴比奧 <span class="badge near">近水</span>　拿斯派達斯青年 <span class="badge near">近水</span></div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -797,14 +834,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：同一盤口外圍莊家中位（已剔除馬*、最小值、最大值及空白）。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-29 00:19:54（香港時間）。外圍時間：2026-11-30 17:59:01（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116793/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   <p class="times">同一盤口外圍共 6 間：主水位 0.90–0.99，客水位 0.71–0.83。</p>
   
 </article>
 </div></section>
-    <section class="block"><h2>12 月 1 日下午及晚上（亞冠精英盃等）</h2><div class="cards">
-<article class="card" id="FB9859">
+    <section class="block"><h2>12 月 1 日下午及晚上（亞冠精英盃等）</h2><div class="cards"><article class="card" id="FB9859" data-status="PREEVENT" data-date="2026-12-01" data-league="亞冠精英盃" data-high="true" data-search="fb9859 柏雷素爾 河內公安 kashiwa reysol cong an ha noi 亞冠精英盃">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9859</span> · 亞冠精英盃 · <time>12 月 01 日（週二）18:00</time></p>
@@ -814,6 +851,7 @@
     <span class="status pre">未開賽</span>
   </header>
   <div class="waterline">柏雷素爾 <span class="badge high">高水</span>　河內公安 <span class="badge low">低水</span></div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -846,14 +884,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：同一盤口外圍莊家中位（已剔除馬*、最小值、最大值及空白）。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:00:04（香港時間）。外圍時間：2026-11-30 17:59:21（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116801/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   <p class="times">同一盤口外圍共 4 間：主水位 0.66–0.86，客水位 0.90–1.11。基準為中位，莊家之間差距較大，解讀高水時宜一併看區間。</p>
   
 </article>
 
-
-<article class="card" id="FB9860">
+<article class="card" id="FB9860" data-status="PREEVENT" data-date="2026-12-01" data-league="亞冠精英盃" data-high="true" data-search="fb9860 神戶勝利船 紐卡素噴射機 vissel kobe newcastle jets 亞冠精英盃">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9860</span> · 亞冠精英盃 · <time>12 月 01 日（週二）18:00</time></p>
@@ -863,6 +901,7 @@
     <span class="status pre">未開賽</span>
   </header>
   <div class="waterline">神戶勝利船 <span class="badge low">低水</span>　紐卡素噴射機 <span class="badge high">高水</span></div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -895,14 +934,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：同一盤口外圍莊家中位（已剔除馬*、最小值、最大值及空白）。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:00:04（香港時間）。外圍時間：2026-11-30 17:59:17（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116800/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   <p class="times">同一盤口外圍共 4 間：主水位 0.83–1.10，客水位 0.72–0.93。基準為中位，莊家之間差距較大，解讀高水時宜一併看區間。</p>
   
 </article>
 
-
-<article class="card" id="FB9862">
+<article class="card" id="FB9862" data-status="PREEVENT" data-date="2026-12-01" data-league="亞冠精英盃" data-high="true" data-search="fb9862 浦項制鐵 上海海港 pohang steelers shanghai port 亞冠精英盃">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9862</span> · 亞冠精英盃 · <time>12 月 01 日（週二）18:00</time></p>
@@ -912,6 +951,7 @@
     <span class="status pre">未開賽</span>
   </header>
   <div class="waterline">浦項制鐵 <span class="badge high">高水</span>　上海海港 <span class="badge low">低水</span></div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -944,14 +984,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：同一盤口外圍莊家中位（已剔除馬*、最小值、最大值及空白）。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:00:04（香港時間）。外圍時間：2026-11-30 18:00:53（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116799/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   <p class="times">同一盤口外圍共 3 間：主水位 0.65–0.70，客水位 1.06–1.12。</p>
   
 </article>
 
-
-<article class="card" id="FB9863">
+<article class="card" id="FB9863" data-status="PREEVENT" data-date="2026-12-01" data-league="亞冠精英盃" data-high="true" data-search="fb9863 柔佛dt 大田市民 johor dt daejeon citizen 亞冠精英盃">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9863</span> · 亞冠精英盃 · <time>12 月 01 日（週二）20:15</time></p>
@@ -961,6 +1001,7 @@
     <span class="status pre">未開賽</span>
   </header>
   <div class="waterline">柔佛DT <span class="badge high">高水</span>　大田市民 <span class="badge low">低水</span></div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -993,14 +1034,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：同一盤口外圍莊家中位（已剔除馬*、最小值、最大值及空白）。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:00:04（香港時間）。外圍時間：2026-11-30 18:00:35（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116804/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   <p class="times">同一盤口外圍共 7 間：主水位 0.70–0.84，客水位 0.90–1.06。基準為中位，莊家之間差距較大，解讀高水時宜一併看區間。</p>
   
 </article>
 
-
-<article class="card" id="FB9864">
+<article class="card" id="FB9864" data-status="PREEVENT" data-date="2026-12-01" data-league="亞冠精英盃" data-high="false" data-search="fb9864 fc北京 拉查布里 fc beijing ratchaburi 亞冠精英盃">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9864</span> · 亞冠精英盃 · <time>12 月 01 日（週二）20:15</time></p>
@@ -1010,6 +1051,7 @@
     <span class="status pre">未開賽</span>
   </header>
   <div class="waterline">FC北京 <span class="badge near">近水</span>　拉查布里 <span class="badge near">近水</span></div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -1042,14 +1084,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：同一盤口外圍莊家中位（已剔除馬*、最小值、最大值及空白）。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:00:04（香港時間）。外圍時間：2026-11-30 17:59:09（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116802/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   <p class="times">同一盤口外圍共 5 間：主水位 0.91–0.93，客水位 0.82–0.85。</p>
   
 </article>
 
-
-<article class="card" id="FB9865">
+<article class="card" id="FB9865" data-status="PREEVENT" data-date="2026-12-01" data-league="亞冠精英盃" data-high="true" data-search="fb9865 武里南聯 京都不死鳥 buriram utd kyoto sanga 亞冠精英盃">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9865</span> · 亞冠精英盃 · <time>12 月 01 日（週二）20:15</time></p>
@@ -1059,6 +1101,7 @@
     <span class="status pre">未開賽</span>
   </header>
   <div class="waterline">武里南聯 <span class="badge high">高水</span>　京都不死鳥 <span class="badge near">近水</span></div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -1091,14 +1134,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：同一盤口外圍莊家中位（已剔除馬*、最小值、最大值及空白）。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:00:04（香港時間）。外圍時間：2026-11-30 17:59:42（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116803/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   <p class="times">同一盤口外圍共 5 間：主水位 0.96–1.04，客水位 0.72–0.81。</p>
   
 </article>
 </div></section>
-    <section class="block"><h2>12 月 2 日及之後</h2><div class="cards">
-<article class="card" id="FB9880">
+    <section class="block"><h2>12 月 2 日及之後</h2><div class="cards"><article class="card" id="FB9880" data-status="PREEVENT" data-date="2026-12-02" data-league="荷蘭盃" data-high="false" data-search="fb9880 華域克 甘堡爾 rkc waalwijk cambuur 荷蘭盃">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9880</span> · 荷蘭盃 · <time>12 月 02 日（週三）01:45</time></p>
@@ -1108,6 +1151,7 @@
     <span class="status pre">未開賽</span>
   </header>
   
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -1134,14 +1178,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：無同一盤口外圍數字。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:08:49（香港時間）。外圍時間：2026-11-30 18:01:02（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116805/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   
   
 </article>
 
-
-<article class="card" id="FB9875">
+<article class="card" id="FB9875" data-status="PREEVENT" data-date="2026-12-02" data-league="英格蘭甲組聯賽" data-high="false" data-search="fb9875 奧連特 彼德堡 leyton orient peterborough 英格蘭甲組聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9875</span> · 英格蘭甲組聯賽 · <time>12 月 02 日（週三）03:00</time></p>
@@ -1151,6 +1195,7 @@
     <span class="status pre">未開賽</span>
   </header>
   <div class="waterline">奧連特 <span class="badge near">近水</span>　彼德堡 <span class="badge low">低水</span></div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -1183,14 +1228,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：同一盤口的平*（平博／Pinnacle，Tipsme 轉寫）最新水位。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:08:41（香港時間）。外圍時間：2026-11-30 17:59:33（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116806/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   <p class="times">同一盤口外圍共 13 間：主水位 0.78–0.88，客水位 0.87–1.00。</p>
   
 </article>
 
-
-<article class="card" id="FB9881">
+<article class="card" id="FB9881" data-status="PREEVENT" data-date="2026-12-02" data-league="荷蘭盃" data-high="false" data-search="fb9881 威廉二世 精英隊 willem ii excelsior 荷蘭盃">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9881</span> · 荷蘭盃 · <time>12 月 02 日（週三）03:00</time></p>
@@ -1200,6 +1245,7 @@
     <span class="status pre">未開賽</span>
   </header>
   
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -1226,14 +1272,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：無同一盤口外圍數字。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:08:49（香港時間）。外圍時間：2026-11-30 18:00:54（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116807/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   
   
 </article>
 
-
-<article class="card" id="FB9868">
+<article class="card" id="FB9868" data-status="PREEVENT" data-date="2026-12-02" data-league="英格蘭甲組聯賽" data-high="false" data-search="fb9868 曼斯菲 史托港 mansfield stockport 英格蘭甲組聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9868</span> · 英格蘭甲組聯賽 · <time>12 月 02 日（週三）03:45</time></p>
@@ -1243,6 +1289,7 @@
     <span class="status pre">未開賽</span>
   </header>
   
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -1263,14 +1310,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：馬會未有可用讓球主盤。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:08:41（香港時間）。外圍時間：2026-11-30 17:58:07（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116814/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   
   
 </article>
 
-
-<article class="card" id="FB9869">
+<article class="card" id="FB9869" data-status="PREEVENT" data-date="2026-12-02" data-league="英格蘭甲組聯賽" data-high="false" data-search="fb9869 伯頓 韋根 burton albion wigan 英格蘭甲組聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9869</span> · 英格蘭甲組聯賽 · <time>12 月 02 日（週三）03:45</time></p>
@@ -1280,6 +1327,7 @@
     <span class="status pre">未開賽</span>
   </header>
   
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -1300,14 +1348,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：馬會未有可用讓球主盤。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:08:41（香港時間）。外圍時間：2026-11-30 17:59:45（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116811/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   
   
 </article>
 
-
-<article class="card" id="FB9870">
+<article class="card" id="FB9870" data-status="PREEVENT" data-date="2026-12-02" data-league="英格蘭甲組聯賽" data-high="false" data-search="fb9870 牛津聯 錫周三 oxford utd sheff wednesday 英格蘭甲組聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9870</span> · 英格蘭甲組聯賽 · <time>12 月 02 日（週三）03:45</time></p>
@@ -1317,6 +1365,7 @@
     <span class="status pre">未開賽</span>
   </header>
   <div class="waterline">牛津聯 <span class="badge near">近水</span>　錫周三 <span class="badge low">低水</span></div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -1349,14 +1398,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：同一盤口的平*（平博／Pinnacle，Tipsme 轉寫）最新水位。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:08:41（香港時間）。外圍時間：2026-11-30 17:58:57（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116816/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   <p class="times">同一盤口外圍共 13 間：主水位 0.82–0.93，客水位 0.80–0.95。</p>
   
 </article>
 
-
-<article class="card" id="FB9871">
+<article class="card" id="FB9871" data-status="PREEVENT" data-date="2026-12-02" data-league="英格蘭甲組聯賽" data-high="false" data-search="fb9871 普利茅夫 布羅姆利 plymouth bromley 英格蘭甲組聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9871</span> · 英格蘭甲組聯賽 · <time>12 月 02 日（週三）03:45</time></p>
@@ -1366,6 +1415,7 @@
     <span class="status pre">未開賽</span>
   </header>
   
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -1386,14 +1436,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：馬會未有可用讓球主盤。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:08:41（香港時間）。外圍時間：2026-11-30 17:58:48（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116817/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   
   
 </article>
 
-
-<article class="card" id="FB9873">
+<article class="card" id="FB9873" data-status="PREEVENT" data-date="2026-12-02" data-league="英格蘭甲組聯賽" data-high="false" data-search="fb9873 劍橋聯 李斯特城 cambridge utd leicester 英格蘭甲組聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9873</span> · 英格蘭甲組聯賽 · <time>12 月 02 日（週三）03:45</time></p>
@@ -1403,6 +1453,7 @@
     <span class="status pre">未開賽</span>
   </header>
   
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -1423,14 +1474,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：馬會未有可用讓球主盤。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:08:41（香港時間）。外圍時間：2026-11-30 17:58:44（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116812/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   
   
 </article>
 
-
-<article class="card" id="FB9874">
+<article class="card" id="FB9874" data-status="PREEVENT" data-date="2026-12-02" data-league="英格蘭甲組聯賽" data-high="false" data-search="fb9874 哈特斯菲爾德 史提芬納治 huddersfield stevenage 英格蘭甲組聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9874</span> · 英格蘭甲組聯賽 · <time>12 月 02 日（週三）03:45</time></p>
@@ -1440,6 +1491,7 @@
     <span class="status pre">未開賽</span>
   </header>
   
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -1460,14 +1512,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：馬會未有可用讓球主盤。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:08:41（香港時間）。外圍時間：2026-11-30 18:00:22（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116813/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   
   
 </article>
 
-
-<article class="card" id="FB9876">
+<article class="card" id="FB9876" data-status="PREEVENT" data-date="2026-12-02" data-league="英格蘭甲組聯賽" data-high="false" data-search="fb9876 黑池 盧頓 blackpool luton 英格蘭甲組聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9876</span> · 英格蘭甲組聯賽 · <time>12 月 02 日（週三）03:45</time></p>
@@ -1477,6 +1529,7 @@
     <span class="status pre">未開賽</span>
   </header>
   
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -1497,14 +1550,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：馬會未有可用讓球主盤。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:08:41（香港時間）。外圍時間：2026-11-30 17:58:53（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116809/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   
   
 </article>
 
-
-<article class="card" id="FB9877">
+<article class="card" id="FB9877" data-status="PREEVENT" data-date="2026-12-02" data-league="英格蘭甲組聯賽" data-high="false" data-search="fb9877 巴拉福特 米爾頓凱恩斯 bradford milton keynes dons 英格蘭甲組聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9877</span> · 英格蘭甲組聯賽 · <time>12 月 02 日（週三）03:45</time></p>
@@ -1514,6 +1567,7 @@
     <span class="status pre">未開賽</span>
   </header>
   
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -1534,14 +1588,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：馬會未有可用讓球主盤。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:08:41（香港時間）。外圍時間：2026-11-30 17:59:52（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116810/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   
   
 </article>
 
-
-<article class="card" id="FB9878">
+<article class="card" id="FB9878" data-status="PREEVENT" data-date="2026-12-02" data-league="英格蘭甲組聯賽" data-high="false" data-search="fb9878 諾士郡 afc 溫布頓 notts county afc wimbledon 英格蘭甲組聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9878</span> · 英格蘭甲組聯賽 · <time>12 月 02 日（週三）03:45</time></p>
@@ -1551,6 +1605,7 @@
     <span class="status pre">未開賽</span>
   </header>
   
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -1571,14 +1626,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：馬會未有可用讓球主盤。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:08:41（香港時間）。外圍時間：2026-11-30 18:00:15（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116815/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   
   
 </article>
 
-
-<article class="card" id="FB9879">
+<article class="card" id="FB9879" data-status="PREEVENT" data-date="2026-12-02" data-league="英格蘭甲組聯賽" data-high="false" data-search="fb9879 班士利 韋甘比 barnsley wycombe 英格蘭甲組聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9879</span> · 英格蘭甲組聯賽 · <time>12 月 02 日（週三）03:45</time></p>
@@ -1588,6 +1643,7 @@
     <span class="status pre">未開賽</span>
   </header>
   
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -1608,14 +1664,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：馬會未有可用讓球主盤。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:08:41（香港時間）。外圍時間：2026-11-30 17:59:13（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116808/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   
   
 </article>
 
-
-<article class="card" id="FB9861">
+<article class="card" id="FB9861" data-status="PREEVENT" data-date="2026-12-02" data-league="英格蘭超級聯賽" data-high="false" data-search="fb9861 高雲地利 葉士域治 coventry ipswich 英格蘭超級聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9861</span> · 英格蘭超級聯賽 · <time>12 月 02 日（週三）04:00</time></p>
@@ -1625,6 +1681,7 @@
     <span class="status pre">未開賽</span>
   </header>
   <div class="waterline">高雲地利 <span class="badge low">低水</span>　葉士域治 <span class="badge near">近水</span></div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -1657,14 +1714,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：同一盤口的平*（平博／Pinnacle，Tipsme 轉寫）最新水位。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:00:04（香港時間）。外圍時間：2026-11-30 18:00:06（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116818/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   <p class="times">同一盤口外圍共 12 間：主水位 0.95–1.10，客水位 0.70–0.83。</p>
   
 </article>
 
-
-<article class="card" id="FB9872">
+<article class="card" id="FB9872" data-status="PREEVENT" data-date="2026-12-02" data-league="英格蘭甲組聯賽" data-high="false" data-search="fb9872 雷丁 唐卡士打 reading doncaster 英格蘭甲組聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9872</span> · 英格蘭甲組聯賽 · <time>12 月 02 日（週三）04:00</time></p>
@@ -1674,6 +1731,7 @@
     <span class="status pre">未開賽</span>
   </header>
   
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -1694,14 +1752,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：馬會未有可用讓球主盤。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:08:41（香港時間）。外圍時間：2026-11-30 17:59:05（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116819/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   
   
 </article>
 
-
-<article class="card" id="FB9882">
+<article class="card" id="FB9882" data-status="PREEVENT" data-date="2026-12-02" data-league="荷蘭盃" data-high="false" data-search="fb9882 伊高斯 奧斯 go ahead eagles oss 荷蘭盃">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9882</span> · 荷蘭盃 · <time>12 月 02 日（週三）04:00</time></p>
@@ -1711,6 +1769,7 @@
     <span class="status pre">未開賽</span>
   </header>
   
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -1731,14 +1790,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：馬會未有可用讓球主盤。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:08:49（香港時間）。外圍時間：2026-11-30 17:58:37（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116820/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   
   
 </article>
 
-
-<article class="card" id="FB9885">
+<article class="card" id="FB9885" data-status="PREEVENT" data-date="2026-12-03" data-league="荷蘭盃" data-high="false" data-search="fb9885 幸運薛達 川迪 fortuna sittard twente 荷蘭盃">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9885</span> · 荷蘭盃 · <time>12 月 03 日（週四）04:00</time></p>
@@ -1748,6 +1807,7 @@
     <span class="status pre">未開賽</span>
   </header>
   
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -1768,14 +1828,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：馬會未有可用讓球主盤。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:08:49（香港時間）。外圍時間：2026-11-30 18:00:19（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116821/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   
   
 </article>
 
-
-<article class="card" id="FB9888">
+<article class="card" id="FB9888" data-status="PREEVENT" data-date="2026-12-03" data-league="美國職業聯賽" data-high="true" data-search="fb9888 新英倫革命 費城聯 new england revolution philadelphia union 美國職業聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9888</span> · 美國職業聯賽 · <time>12 月 03 日（週四）08:00</time></p>
@@ -1785,6 +1845,7 @@
     <span class="status pre">未開賽</span>
   </header>
   <div class="waterline">新英倫革命 <span class="badge high">高水</span>　費城聯 <span class="badge low">低水</span></div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -1817,14 +1878,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：同一盤口的平*（平博／Pinnacle，Tipsme 轉寫）最新水位。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:08:55（香港時間）。外圍時間：2026-11-30 18:01:40（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116822/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   <p class="times">同一盤口外圍共 8 間：主水位 0.70–0.82，客水位 0.95–1.11。</p>
   
 </article>
 
-
-<article class="card" id="FB9887">
+<article class="card" id="FB9887" data-status="PREEVENT" data-date="2026-12-03" data-league="美國職業聯賽" data-high="true" data-search="fb9887 聖路易城sc fc洛杉磯 st. louis city sc los angeles fc 美國職業聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9887</span> · 美國職業聯賽 · <time>12 月 03 日（週四）09:00</time></p>
@@ -1834,6 +1895,7 @@
     <span class="status pre">未開賽</span>
   </header>
   <div class="waterline">聖路易城SC <span class="badge high">高水</span>　FC洛杉磯 <span class="badge low">低水</span></div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -1866,14 +1928,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：同一盤口的平*（平博／Pinnacle，Tipsme 轉寫）最新水位。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:08:55（香港時間）。外圍時間：2026-11-30 18:01:26（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116823/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   <p class="times">同一盤口外圍共 12 間：主水位 0.85–0.97，客水位 0.85–0.94。</p>
   
 </article>
 
-
-<article class="card" id="FB9886">
+<article class="card" id="FB9886" data-status="PREEVENT" data-date="2026-12-03" data-league="美國職業聯賽" data-high="true" data-search="fb9886 聖荷西地震 侯斯頓戴拿模 san jose earthquakes houston dynamo 美國職業聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9886</span> · 美國職業聯賽 · <time>12 月 03 日（週四）11:00</time></p>
@@ -1883,6 +1945,7 @@
     <span class="status pre">未開賽</span>
   </header>
   <div class="waterline">聖荷西地震 <span class="badge low">低水</span>　侯斯頓戴拿模 <span class="badge high">高水</span></div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -1915,14 +1978,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：同一盤口的平*（平博／Pinnacle，Tipsme 轉寫）最新水位。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:08:55（香港時間）。外圍時間：2026-11-30 18:00:49（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116824/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   <p class="times">同一盤口外圍共 9 間：主水位 0.75–0.98，客水位 0.83–1.13。</p>
   
 </article>
 
-
-<article class="card" id="FB9884">
+<article class="card" id="FB9884" data-status="PREEVENT" data-date="2026-12-04" data-league="荷蘭盃" data-high="false" data-search="fb9884 安曼 烏德勒支 emmen utrecht 荷蘭盃">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9884</span> · 荷蘭盃 · <time>12 月 04 日（週五）01:45</time></p>
@@ -1932,6 +1995,7 @@
     <span class="status pre">未開賽</span>
   </header>
   
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -1958,14 +2022,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：無同一盤口外圍數字。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:08:49（香港時間）。外圍時間：2026-11-30 18:00:56（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116825/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   
   
 </article>
 
-
-<article class="card" id="FB9883">
+<article class="card" id="FB9883" data-status="PREEVENT" data-date="2026-12-04" data-league="荷蘭盃" data-high="false" data-search="fb9883 阿積士 丹保殊 ajax den bosch 荷蘭盃">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9883</span> · 荷蘭盃 · <time>12 月 04 日（週五）04:00</time></p>
@@ -1975,6 +2039,7 @@
     <span class="status pre">未開賽</span>
   </header>
   
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -1995,14 +2060,14 @@
         </tr>
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：馬會未有可用讓球主盤。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：2026-11-30 12:08:49（香港時間）。外圍時間：2026-11-30 17:58:30（香港時間，按頁面時間解讀）。<a href="https://tipsme.hk/match/116826/odds" rel="noopener noreferrer">Tipsme 公開頁</a></p>
   
   
 </article>
 </div></section>
-    <section class="block"><h2>作廢場次</h2><div class="cards">
-<article class="card" id="FB9679">
+    <section class="block"><h2>作廢場次</h2><div class="cards"><article class="card" id="FB9679" data-status="MATCHVOIDED" data-date="2026-11-29" data-league="荷蘭乙組聯賽" data-high="false" data-search="fb9679 禾寧丹 fc燕豪芬 volendam fc eindhoven 荷蘭乙組聯賽">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">FB9679</span> · 荷蘭乙組聯賽 · <time>11 月 29 日（週日）19:15</time></p>
@@ -2012,6 +2077,7 @@
     <span class="status void">賽事作廢</span>
   </header>
   
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -2020,6 +2086,7 @@
       
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：未對上外圍公開頁。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：—。外圍時間：無。</p>
   
@@ -2033,5 +2100,47 @@
       <p>唔好用此頁代替官方投注站。測試期至 2026 年 12 月 14 日。</p>
     </div>
   </footer>
+    <script>
+    (function () {
+      const cards = Array.from(document.querySelectorAll('.card'));
+      const sections = Array.from(document.querySelectorAll('main .block'));
+      const search = document.getElementById('match-search');
+      const statusFilter = document.getElementById('status-filter');
+      const dateFilter = document.getElementById('date-filter');
+      const highOnly = document.getElementById('high-only');
+      const reset = document.getElementById('reset-filters');
+      const count = document.getElementById('filter-count');
+      function apply() {
+        const q = (search.value || '').trim().toLowerCase();
+        const status = statusFilter.value;
+        const date = dateFilter.value;
+        let visible = 0;
+        cards.forEach(card => {
+          const ok = (!q || (card.dataset.search || '').includes(q)) &&
+            (status === 'all' || card.dataset.status === status) &&
+            (date === 'all' || card.dataset.date === date) &&
+            (!highOnly.checked || card.dataset.high === 'true');
+          card.hidden = !ok;
+          if (ok) visible++;
+        });
+        sections.forEach(section => {
+          const sectionCards = section.querySelectorAll('.card');
+          if (sectionCards.length) {
+            section.hidden = !Array.from(sectionCards).some(card => !card.hidden);
+          }
+        });
+        count.textContent = '顯示 ' + visible + ' / ' + cards.length + ' 場';
+      }
+      [search, statusFilter, dateFilter, highOnly].forEach(el => el.addEventListener('input', apply));
+      reset.addEventListener('click', function () {
+        search.value = '';
+        statusFilter.value = 'all';
+        dateFilter.value = 'all';
+        highOnly.checked = false;
+        apply();
+      });
+      apply();
+    })();
+  </script>
 </body>
 </html>
