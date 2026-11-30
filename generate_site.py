@@ -454,8 +454,17 @@ def render_card(c: dict) -> str:
     if lh or la:
         water_summary = f'<div class="waterline">{esc(c["home_ch"])} {badge(lh.get("label"))}　{esc(c["away_ch"])} {badge(la.get("label"))}</div>'
 
-    return f"""
-<article class="card" id="{esc(c['frontEndId'])}">
+    high_flag = "true" if ((lh.get("label") == "高水") or (la.get("label") == "高水")) else "false"
+    search_text = " ".join([
+        str(c.get("frontEndId") or ""),
+        str(c.get("home_ch") or ""),
+        str(c.get("away_ch") or ""),
+        str(c.get("home_en") or ""),
+        str(c.get("away_en") or ""),
+        str(c.get("league") or ""),
+    ]).lower()
+    ko_date = (parse_kickoff(c.get("kickOff")) or now_hkt()).date().isoformat()
+    return f"""<article class="card" id="{esc(c['frontEndId'])}" data-status="{esc(st or '')}" data-date="{esc(ko_date)}" data-league="{esc(c.get('league') or '')}" data-high="{high_flag}" data-search="{esc(search_text)}">
   <header class="card-h">
     <div>
       <p class="meta"><span class="id">{esc(c['frontEndId'])}</span> · {esc(c.get('league') or '')} · <time>{esc(ko)}</time></p>
@@ -465,6 +474,7 @@ def render_card(c: dict) -> str:
     <span class="status {st_cls}">{esc(status_zh(st))}</span>
   </header>
   {water_summary}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="盤口比較">
   <table class="odds">
     <thead><tr><th></th><th>主</th><th>和</th><th>客</th></tr></thead>
     <tbody>
@@ -473,6 +483,7 @@ def render_card(c: dict) -> str:
       {hil_row}
     </tbody>
   </table>
+  </div>
   <p class="basis">比較基準：{esc(basis or "—")}。馬會讓球／大細為十進制（含本金），香港盤水位＝十進制 − 1。外圍 Tipsme 報價已是水位。</p>
   <p class="times">官方盤口時間：{esc(fmt_ts(off_upd))}。外圍時間：{esc(fmt_ts(os_upd, assume_hkt=True) if os_upd else "無")}。{tipsme_link}</p>
   {spread}
@@ -535,6 +546,68 @@ def build_html(comps: list) -> str:
     n_hdc = sum(1 for c in comps if c.get("official_hdc"))
     n_os = sum(1 for c in comps if (c.get("overseas") or {}).get("basis"))
 
+    statuses = sorted({c.get("status") or "" for c in comps})
+    dates = sorted({(parse_kickoff(c.get("kickOff")) or now_hkt()).date().isoformat() for c in comps})
+    status_options = '<option value="all">全部狀態</option>' + ''.join(
+        f'<option value="{esc(s)}">{esc(status_zh(s))}</option>' for s in statuses
+    )
+    date_options = '<option value="all">全部日期</option>' + ''.join(
+        f'<option value="{esc(d)}">{esc(d)}</option>' for d in dates
+    )
+    filters_html = f'''<section class="filters" aria-label="篩選賽事">
+      <h2>篩選賽事</h2>
+      <div class="filter-grid">
+        <label>搜尋<input id="match-search" type="search" placeholder="隊名、聯賽、編號" autocomplete="off"></label>
+        <label>狀態<select id="status-filter">{status_options}</select></label>
+        <label>日期<select id="date-filter">{date_options}</select></label>
+        <label class="check"><input type="checkbox" id="high-only"> 只看高水</label>
+        <button type="button" id="reset-filters">重設</button>
+      </div>
+      <p id="filter-count" aria-live="polite" class="filter-count">顯示全部 {len(comps)} 場</p>
+    </section>'''
+
+    script_html = """  <script>
+    (function () {
+      const cards = Array.from(document.querySelectorAll('.card'));
+      const sections = Array.from(document.querySelectorAll('main .block'));
+      const search = document.getElementById('match-search');
+      const statusFilter = document.getElementById('status-filter');
+      const dateFilter = document.getElementById('date-filter');
+      const highOnly = document.getElementById('high-only');
+      const reset = document.getElementById('reset-filters');
+      const count = document.getElementById('filter-count');
+      function apply() {
+        const q = (search.value || '').trim().toLowerCase();
+        const status = statusFilter.value;
+        const date = dateFilter.value;
+        let visible = 0;
+        cards.forEach(card => {
+          const ok = (!q || (card.dataset.search || '').includes(q)) &&
+            (status === 'all' || card.dataset.status === status) &&
+            (date === 'all' || card.dataset.date === date) &&
+            (!highOnly.checked || card.dataset.high === 'true');
+          card.hidden = !ok;
+          if (ok) visible++;
+        });
+        sections.forEach(section => {
+          const sectionCards = section.querySelectorAll('.card');
+          if (sectionCards.length) {
+            section.hidden = !Array.from(sectionCards).some(card => !card.hidden);
+          }
+        });
+        count.textContent = '顯示 ' + visible + ' / ' + cards.length + ' 場';
+      }
+      [search, statusFilter, dateFilter, highOnly].forEach(el => el.addEventListener('input', apply));
+      reset.addEventListener('click', function () {
+        search.value = '';
+        statusFilter.value = 'all';
+        dateFilter.value = 'all';
+        highOnly.checked = false;
+        apply();
+      });
+      apply();
+    })();
+  </script>"""
     return f"""<!DOCTYPE html>
 <html lang="zh-HK">
 <head>
@@ -604,9 +677,21 @@ def build_html(comps: list) -> str:
     .highlist {{ margin: 0; padding-left: 1.15rem; }}
     .highlist li {{ margin: .25rem 0; }}
     footer {{ border-top: 1px solid var(--rule); padding: 1.5rem 1.25rem 2.5rem; color: var(--muted); font-size: .8rem; }}
+      .filters {{ background: #fffdf7; border: 1px solid var(--rule); padding: 1rem 1.05rem; margin: 0 0 1.25rem; }}
+    .filter-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .6rem; align-items: end; }}
+    .filter-grid label {{ display: grid; gap: .25rem; font-size: .85rem; color: var(--muted); }}
+    .filter-grid input, .filter-grid select {{ font: inherit; padding: .45rem .5rem; border: 1px solid var(--rule); background: #fff; color: var(--ink); }}
+    .filter-grid .check {{ display: flex; align-items: center; gap: .4rem; padding: .45rem 0; }}
+    .filter-grid button {{ padding: .45rem .75rem; border: 1px solid var(--band); background: var(--band); color: var(--cream); cursor: pointer; }}
+    .filter-count {{ margin-top: .5rem; }}
+    .table-wrap {{ overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--rule); }}
+    table.odds {{ min-width: 520px; border-collapse: separate; border-spacing: 0; }}
+    table.odds thead th {{ position: sticky; top: 0; background: #fffdf7; z-index: 1; }}
+    table.odds tbody th {{ position: sticky; left: 0; background: #fffdf7; z-index: 0; }}
     @media (max-width: 640px) {{
       .card-h {{ flex-direction: column; gap: .4rem; }}
       table.odds tbody th {{ width: 30%; }}
+      .table-wrap {{ border: none; }}
     }}
   </style>
 </head>
@@ -633,6 +718,7 @@ def build_html(comps: list) -> str:
         <li>官方盤口的 updateAt 是 GraphQL 傳回的時間，部分未開賽場次可能較舊；外圍 Tipsme 的 lastUpdatedTime 無時區標示，按香港時間解讀。兩組時間未必相同，開賽後尤其明顯。</li>
       </ul>
     </section>
+    {filters_html}
     <section class="block">
       <h2>本次高水一覽（未開賽、同一盤口差 ≥ ＋0.05）</h2>
       {high_html}
@@ -649,6 +735,7 @@ def build_html(comps: list) -> str:
       <p>唔好用此頁代替官方投注站。測試期至 2026 年 12 月 14 日。</p>
     </div>
   </footer>
+  {script_html}
 </body>
 </html>
 """
