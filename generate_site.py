@@ -455,6 +455,9 @@ def render_card(c: dict) -> str:
     lh, la = c.get("label_home") or {}, c.get("label_away") or {}
     ov = c.get("overseas") or {}
     score = c.get("score") or {}
+    if isinstance(score, (list, tuple)):
+        score = {"homeScore": score[0] if len(score) > 0 else None,
+                 "awayScore": score[1] if len(score) > 1 else None}
     score_s = ""
     if score and (score.get("homeScore") is not None):
         score_s = f'<span class="score">{score.get("homeScore")}–{score.get("awayScore")}</span>'

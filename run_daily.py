@@ -530,9 +530,9 @@ def main() -> None:
             "league": meta["league_ch"], "league_en": meta["league_en"],
             "kickOff": meta["kickOffTime"],
             "status": meta["status"],
-            "score": ((meta.get("runningResult") or {}).get("homeScore"),
-                      (meta.get("runningResult") or {}).get("awayScore"))
-            if meta.get("runningResult") else None,
+            "score": ({"homeScore": (meta.get("runningResult") or {}).get("homeScore"),
+                       "awayScore": (meta.get("runningResult") or {}).get("awayScore")}
+                      if meta.get("runningResult") else None),
             "sellingPools": meta["sellingPools"],
             "official_had": had,
             "official_hdc": hdc,
