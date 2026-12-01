@@ -114,12 +114,34 @@ def parse_kickoff(s: str | None) -> datetime | None:
         return None
 
 
-def line_label(condition: str | None) -> str:
-    """HKJC handicap condition (home perspective) -> 香港盤中文標籤.
+def line_value(condition: str | None) -> float | None:
+    """Signed handicap magnitude from a HKJC condition.
 
-    HKJC sends numeric conditions: a single value ('0.0', '-1.0', '+2.0') or a
-    split line ('0.0/+0.5', '-1.0/-1.5'). Split lines use the X/Y convention
-    (平/半, 半/一, 一/球半, 兩/兩球半...); singles use 半球, 一球, 兩球半...
+    HKJC expresses the line from the HOME team's perspective:
+      '-0.5/-1.0' -> home gives 0.75 (negative = home concedes)
+      '0.0/+0.5'  -> home receives 0.25 (positive = home receives)
+    Split lines average to a single value so two books can be compared.
+    Returns None when the condition cannot be parsed.
+    """
+    if not condition:
+        return None
+    c = str(condition).strip()
+    if c in ("0", "0.0", "0"):
+        return 0.0
+    try:
+        parts = [float(x) for x in re.split(r"[/,]", c) if x.strip()]
+    except Exception:
+        return None
+    if not parts:
+        return None
+    return round(sum(parts) / len(parts), 3)
+
+
+def line_label(condition: str | None) -> str:
+    """HKJC handicap condition -> 香港盤中文標籤, including 受讓 direction.
+
+    Negative condition = home gives handicap (主讓).
+    Positive condition = home receives handicap (主受讓) -> prefixed 受.
     """
     if not condition:
         return "—"
@@ -130,10 +152,23 @@ def line_label(condition: str | None) -> str:
         return c
     if not parts:
         return c
+    # 分盤如 '0.0/+0.5' 首值是 0，方向要看非零那個數的符號。
+    # '0.0/+0.5' -> 主隊受讓平/半；'0.0/-0.5' -> 主隊讓平/半。
+    decisive = next((x for x in parts if x != 0), 0.0)
+    receiving = decisive > 0
     if len(parts) >= 2 and abs(parts[0]) != abs(parts[1]):
         lo, hi = sorted([abs(parts[0]), abs(parts[1])])
-        return f"{_hk(lo)}/{_hk(hi)}"
-    return _hk(abs(parts[0]))
+        body = f"{_hk(lo)}/{_hk(hi)}"
+    else:
+        body = _hk(abs(parts[0]))
+    if body == "平":
+        return "平手"
+    if not receiving:
+        return body
+    # 受讓盤香港慣用講法：受平/半、受半球、受一球、受兩球（唔係「受半」「受兩」）
+    if "/" in body:
+        return f"受{body}"
+    return f"受{body}球" if body in {"半", "一", "兩", "三", "四"} else f"受{body}"
 
 
 def _hk(n: float) -> str:
@@ -249,65 +284,67 @@ def fnum(v) -> float | None:
         return None
 
 
-def normalize_label(s: str | None) -> str:
-    """Normalise a handicap label so HKJC-derived and Tipsme labels can match.
+_CAP_TOKENS = {
+    "平手": 0.0, "平": 0.0,
+    "半球": 0.5, "半": 0.5,
+    "一球": 1.0, "一": 1.0,
+    "球半": 1.5,
+    "兩球": 2.0, "兩": 2.0, "两球": 2.0, "两": 2.0,
+    "兩球半": 2.5, "两球半": 2.5,
+    "三球": 3.0, "三": 3.0,
+    "三球半": 3.5,
+    "四球": 4.0, "四": 4.0,
+}
 
-    Tipsme uses simplified-Chinese ball names, HKJC numeric conditions get
-    rendered by line_label(). We normalise to a canonical magnitude string.
+
+def cap_to_value(cap: str | None) -> float | None:
+    """Tipsme handicap cap (e.g. '受一/球半', '半/一', '半球') -> signed value.
+
+    Tipsme states the cap from the HOME team's perspective, same as HKJC:
+    '受X' means home receives X (positive), otherwise home gives X (negative).
+    Split caps like '一/球半' average to 1.25.
     """
-    if not s:
-        return ""
-    t = str(s).replace(" ", "").replace("　", "")
-    t = t.replace("受讓", "").replace("受", "").replace("讓", "")
-    # simplified -> traditional used in our labels
-    t = (t.replace("两", "兩").replace("球", "球"))
-    # 平/半 == 平半 == 0.25 etc: drop the separator so both sides normalise equal
-    t = t.replace("/", "").replace("／", "")
-    return t
+    if not cap:
+        return None
+    t = str(cap).replace(" ", "").replace("　", "").strip()
+    if not t:
+        return None
+    receiving = "受" in t
+    t = t.replace("受讓", "").replace("受让", "").replace("受", "")
+    t = t.replace("讓", "").replace("让", "")
+    t = t.replace("／", "/")
+    parts = [x for x in t.split("/") if x]
+    vals = []
+    for part in parts:
+        if part in _CAP_TOKENS:
+            vals.append(_CAP_TOKENS[part])
+        else:
+            return None
+    if not vals:
+        return None
+    mag = round(sum(vals) / len(vals), 3)
+    return mag if receiving else -mag
 
 
-def label_candidates(condition: str | None) -> set[str]:
-    """All normalised label spellings the same HKJC condition may appear as on Tipsme."""
-    out: set[str] = set()
-    if not condition:
-        return out
-    c = str(condition).strip()
-    try:
-        parts = [float(x) for x in re.split(r"[/,]", c) if x.strip()]
-    except Exception:
-        return out
-    if not parts:
-        return out
-    lo, hi = (sorted([abs(parts[0]), abs(parts[1])]) if len(parts) >= 2
-              else (abs(parts[0]), abs(parts[0])))
-    out.add(normalize_label(line_label(c)))
-    # Tipsme spells the same magnitude differently
-    variants = {
-        0.0: ["平手", "平"],
-        0.25: ["平/半", "平半"],
-        0.5: ["半球", "半"],
-        0.75: ["半/一", "半一"],
-        1.0: ["一球", "一"],
-        1.25: ["一/球半"],
-        1.5: ["球半"],
-        1.75: ["球半/兩", "兩球"],
-        2.0: ["兩球", "兩"],
-        2.25: ["兩/兩球半"],
-        2.5: ["兩球半"],
-        2.75: ["兩球半/三"],
-        3.0: ["三球"],
-    }
-    for m in {round(lo, 2), round(hi, 2)}:
-        for v in variants.get(m, []):
-            out.add(normalize_label(v))
-    return {x for x in out if x}
+# Books whose main line is within this many goals of HKJC's are treated as the
+# same handicap. Quarter-ball differences (0.25) are a different line entirely,
+# so only near-identical lines match; 0.001 keeps float noise out.
+LINE_TOLERANCE = 0.001
 
 
-def tipsme_books_for_line(hdp_details: list, wanted: set[str]) -> list[dict]:
+def tipsme_books_for_line(hdp_details: list, hk_value: float | None) -> list[dict]:
+    """Books quoting the same handicap as HKJC, compared numerically.
+
+    String matching used to fail because HKJC sends '-0.5/-1.0' and Tipsme sends
+    '半球' for what is a different line, or '半/一' for the same one. Comparing
+    signed numeric values makes direction (受/讓) part of the identity.
+    """
     rows = []
+    if hk_value is None:
+        return rows
     for b in hdp_details or []:
-        cap = normalize_label(b.get("hdpEndCap") or "")
-        if not cap or cap not in wanted:
+        v = cap_to_value(b.get("hdpEndCap"))
+        if v is None or abs(v - hk_value) > LINE_TOLERANCE:
             continue
         name = (b.get("companyName") or b.get("companyNameOriginal") or "").strip()
         if not name or name in SKIP_BOOKS:
@@ -318,7 +355,8 @@ def tipsme_books_for_line(hdp_details: list, wanted: set[str]) -> list[dict]:
         a = fnum(b.get("hdpEndAwayOdds"))
         if h is None or a is None:
             continue
-        rows.append({"book": name, "line": b.get("hdpEndCap"), "home": h, "away": a})
+        rows.append({"book": name, "line": b.get("hdpEndCap"),
+                     "line_value": v, "home": h, "away": a})
     return rows
 
 
@@ -495,8 +533,8 @@ def main() -> None:
                 odds_resp = (mnd.get("props") or {}).get("pageProps", {}).get("oddsResponse") or {}
                 hdp = odds_resp.get("hdpDetails") or []
                 if hdc and hdc.get("line_label"):
-                    wanted = label_candidates(hdc.get("condition_raw"))
-                    books = tipsme_books_for_line(hdp, wanted)
+                    hk_val = line_value(hdc.get("condition_raw"))
+                    books = tipsme_books_for_line(hdp, hk_val)
                     basis, basis_note = market_basis(books)
                     cons = consensus(books)
                 else:
