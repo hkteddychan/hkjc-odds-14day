@@ -8,7 +8,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from statistics import median
 
-ROOT = Path("/workspace/hkjc-odds-14day-20261130")
+import os
+
+ROOT = Path(os.environ.get("ODDS_ROOT", "/opt/data/hkjc-odds-14day"))
 RAW = ROOT / "raw"
 HKT = timezone(timedelta(hours=8))
 SKIP_BOOKS = {"最小值", "最大值", "馬*", "馬會", "香港馬*", "HKJC", "hkjc"}
@@ -108,14 +110,6 @@ def line_label_hil(condition: str | None) -> str:
     if not condition:
         return "—"
     return f"{condition} 球"
-
-def normalize_label(s: str | None) -> str:
-    if not s:
-        return ""
-    t = s.strip().replace(" ", "")
-    t = t.replace("两", "兩").replace("让", "讓").replace("让球", "讓球")
-    t = t.replace("受讓", "受")
-    return t
 
 def water_tag(diff: float | None) -> str:
     if diff is None:
@@ -233,12 +227,77 @@ def extract_pool(match: dict, odds_type: str) -> dict | None:
             parsed[f"water_{name}"] = w
     return parsed
 
-def tipsme_books_for_line(hdp_details, line_label_zh: str):
-    want = normalize_label(line_label_zh)
+def _hk_mag(n: float) -> str:
+    """HK Chinese ball name for one magnitude: 0.5 半, 1.0 一, 1.5 球半, 2.0 兩, ..."""
+    n = round(n, 2)
+    table = {0.0: "平", 0.5: "半", 1.0: "一", 1.5: "球半", 2.0: "兩",
+             2.5: "兩球半", 3.0: "三", 3.5: "三球半", 4.0: "四"}
+    if n in table:
+        return table[n]
+    return str(int(n)) if float(n).is_integer() else str(n)
+
+
+def line_label(condition: str | None) -> str:
+    """HKJC numeric condition -> 香港盤中文標籤 (X/Y for split lines)."""
+    if not condition:
+        return "—"
+    c = str(condition).strip()
+    try:
+        parts = [float(x) for x in re.split(r"[/,]", c) if x.strip()]
+    except Exception:
+        return c
+    if not parts:
+        return c
+    if len(parts) >= 2 and abs(parts[0]) != abs(parts[1]):
+        lo, hi = sorted([abs(parts[0]), abs(parts[1])])
+        return f"{_hk_mag(lo)}/{_hk_mag(hi)}"
+    return _hk_mag(abs(parts[0]))
+
+
+def normalize_label(s: str | None) -> str:
+    if not s:
+        return ""
+    t = str(s).replace(" ", "").replace("　", "")
+    t = t.replace("受讓", "").replace("受", "").replace("讓", "")
+    t = t.replace("两", "兩")
+    t = t.replace("/", "").replace("／", "")
+    return t
+
+
+def label_candidates(condition: str | None) -> set:
+    """All normalised spellings the same HKJC condition may appear as on Tipsme."""
+    out = set()
+    if not condition:
+        return out
+    c = str(condition).strip()
+    try:
+        parts = [float(x) for x in re.split(r"[/,]", c) if x.strip()]
+    except Exception:
+        return out
+    if not parts:
+        return out
+    lo, hi = (sorted([abs(parts[0]), abs(parts[1])]) if len(parts) >= 2
+              else (abs(parts[0]), abs(parts[0])))
+    out.add(normalize_label(line_label(c)))
+    variants = {
+        0.0: ["平手", "平"], 0.25: ["平/半", "平半"], 0.5: ["半球", "半"],
+        0.75: ["半/一", "半一"], 1.0: ["一球", "一"], 1.25: ["一/球半"],
+        1.5: ["球半"], 1.75: ["球半/兩", "兩球"], 2.0: ["兩球", "兩"],
+        2.25: ["兩/兩球半"], 2.5: ["兩球半"], 2.75: ["兩球半/三"], 3.0: ["三球"],
+    }
+    for m in {round(lo, 2), round(hi, 2)}:
+        for v in variants.get(m, []):
+            out.add(normalize_label(v))
+    return {x for x in out if x}
+
+
+def tipsme_books_for_line(hdp_details, wanted):
     rows = []
+    if not isinstance(wanted, (set, frozenset)):
+        wanted = {normalize_label(wanted)}
     for b in hdp_details or []:
         cap = normalize_label(b.get("hdpEndCap") or "")
-        if cap != want:
+        if not cap or cap not in wanted:
             continue
         name = (b.get("companyName") or b.get("companyNameOriginal") or "").strip()
         if not name or name in SKIP_BOOKS or name in {"馬*", "香港馬*"}:
@@ -246,7 +305,7 @@ def tipsme_books_for_line(hdp_details, line_label_zh: str):
         h, a = fnum(b.get("hdpEndHomeOdds")), fnum(b.get("hdpEndAwayOdds"))
         if h is None or a is None:
             continue
-        rows.append({"book": name, "line": cap, "home": h, "away": a})
+        rows.append({"book": name, "line": b.get("hdpEndCap"), "home": h, "away": a})
     return rows
 
 def market_basis(books):
@@ -275,12 +334,19 @@ def parse_next_data(html: bytes | str) -> dict:
 def recompute():
     old = json.loads((ROOT / "comparisons.json").read_text())
     official_by_id = {}
-    for p in sorted(RAW.glob("odds_HAD_HDC_HIL_*.json")):
+    for p in sorted(RAW.glob("odds_*.json")):
         if p.name.endswith(".fetched_at.txt"):
             continue
         data = json.loads(p.read_text())
         for m in (data.get("data") or {}).get("matches") or []:
-            official_by_id[m.get("id")] = m
+            mid = m.get("id")
+            if mid not in official_by_id:
+                official_by_id[mid] = m
+            else:
+                # each odds-type batch only carries its own foPools; merge them
+                official_by_id[mid]["foPools"] = (
+                    (official_by_id[mid].get("foPools") or []) + (m.get("foPools") or [])
+                )
 
     out = []
     for c in old:
@@ -300,7 +366,7 @@ def recompute():
                 hdp = odds_resp.get("hdpDetails") or []
                 last_upd = odds_resp.get("lastUpdatedTime")
                 if hdc and hdc.get("line_label"):
-                    books = tipsme_books_for_line(hdp, hdc["line_label"])
+                    books = tipsme_books_for_line(hdp, label_candidates(hdc.get("condition_raw")))
                     basis, basis_note = market_basis(books)
                 else:
                     books, basis, basis_note = [], None, "馬會未有可用讓球主盤"
