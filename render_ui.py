@@ -216,8 +216,9 @@ def build_model(comps: list[dict], history: dict | None = None,
             movers.append({
                 "race_id": m["race_id"], "match": m["match"], "league": m["league"],
                 "ko": m["ko"], "name": s["name"], "side": s["side"],
+                "side_no": s["no"], "rank": s.get("rank"),
                 "open": s["open"], "close": s["close"], "pct": s["pct"],
-                "win": s["win"],
+                "win": s["win"], "implied": s["implied"],
             })
     movers.sort(key=lambda x: -x["pct"])
     return {"matches": matches, "movers": movers, "report": report or {}}
@@ -483,13 +484,15 @@ function renderMovers(){
   const box = document.getElementById('movers');
   let rows = DATA.movers.slice();
   if(moverFilter === 'drop20') rows = rows.filter(x => x.pct >= 20);
-  if(moverFilter === 'short') rows = rows.filter(x => x.close && x.close < 5);
-  if(moverFilter === 'watch') rows = rows.filter(x => watch.has(x.race_id+':'+x.side_no) ||
-      [...watch].some(k => k.startsWith(x.race_id+':')));
+  // "獨贏 <5倍" should isolate actual short-priced favourites, not every runner
+  // under 5.0 (which is most of them). rank===1 pins it to the market leader.
+  if(moverFilter === 'short') rows = rows.filter(x => x.close && x.close < 5 && x.rank === 1);
+  if(moverFilter === 'watch') rows = rows.filter(x => watch.has(x.race_id + ':' + x.side_no));
   if(!rows.length){ box.innerHTML = '<div class="empty">無符合條件的異動。</div>'; return; }
   box.innerHTML = rows.slice(0, 60).map(x =>
     '<div class="card"><div class="mhead"><span class="teams">'+esc(x.name)+'</span>'+
-    '<span class="mv '+mvClass(x.pct)+'">'+fmtPct(x.pct)+'</span></div>'+
+    '<span class="mv '+mvClass(x.pct)+'">'+fmtPct(x.pct)+'</span>'+
+    (x.rank===1? '<span class="rank fav">1</span>' : '')+'</div>'+
     '<div class="meta"><span>'+esc(x.match)+'</span><span>'+esc(x.league)+'</span>'+
     '<span>'+esc(x.ko)+'</span><span>'+esc(x.side)+'</span></div>'+
     '<div class="num" style="font-size:13px;color:#9CA3AF">開 '+o(x.open)+' → 現 '+o(x.close)+'</div></div>'
