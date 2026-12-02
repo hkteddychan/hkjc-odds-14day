@@ -338,6 +338,7 @@ input:focus{outline:none;border-color:#2A4A6B;box-shadow:0 0 0 3px rgba(56,189,2
 button.btn{cursor:pointer;font-weight:700;background:linear-gradient(180deg,#17293F,#101A29);
   border-color:#2A4A6B;color:#DBEAFE}
 button.btn:active{transform:translateY(1px)}
+.btn.on{background:var(--emerald);color:#000;}
 .hint{color:var(--faint);font-size:11.5px;margin:2px 0 10px}
 .out{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:11px;
   font-size:12.5px;color:#CBD5E1;overflow-x:auto;white-space:pre-wrap}
@@ -384,6 +385,8 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c =>
   ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 /* ---------- tab 1 : live odds ---------- */
+let curLgFilter = '__all';
+let highWaterFilter = 'all';
 function renderRacePills(){
   const box = document.getElementById('pills');
   const leagues = [...new Set(DATA.matches.map(m => m.league))];
@@ -393,14 +396,26 @@ function renderRacePills(){
   box.querySelectorAll('.rpill').forEach(b => b.onclick = () => {
     box.querySelectorAll('.rpill').forEach(x => x.classList.remove('on'));
     b.classList.add('on');
-    renderMatches(b.dataset.lg);
+    curLgFilter = b.dataset.lg;
+    renderMatches(curLgFilter);
   });
+
+  const btnHighWater = document.getElementById('btnHighWater');
+  if (btnHighWater) {
+    btnHighWater.onclick = () => {
+      highWaterFilter = highWaterFilter === 'all' ? 'high' : 'all';
+      btnHighWater.setAttribute('aria-pressed', highWaterFilter === 'high');
+      btnHighWater.classList.toggle('on', highWaterFilter === 'high');
+      renderMatches(curLgFilter);
+    };
+  }
 }
 
 function renderMatches(filter){
   const box = document.getElementById('matches');
   let rows = DATA.matches;
   if(filter && filter !== '__all') rows = rows.filter(m => m.league === filter);
+  if(highWaterFilter === 'high') rows = rows.filter(m => m.diff_home != null && m.diff_home >= 0.05);
   if(!rows.length){ box.innerHTML = '<div class="empty">此聯賽暫無賽事。</div>'; return; }
   box.innerHTML = rows.map(m => {
     const done = m.settled && m.score;
@@ -617,7 +632,7 @@ def render_page(model: dict, meta: dict | None = None) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>賽馬雷達 · 足智彩盤口情報</title>
+<title>⚽ 賽馬雷達 · 足智彩盤口情報</title>
 <meta name="description" content="香港馬會足智彩與外圍亞洲盤即時賠率對比、異動雷達、賽後報告與策略回測。">
 <meta name="theme-color" content="#0B0F19">
 <meta name="robots" content="noindex,nofollow">
@@ -627,7 +642,7 @@ def render_page(model: dict, meta: dict | None = None) -> str:
 
 <div class="top">
   <div class="top-row">
-    <div class="brand">賽馬<span>雷達</span></div>
+    <div class="brand">⚽ 賽馬<span>雷達</span></div>
     <div class="spacer"></div>
     <span class="pill"><span class="dot"></span>即時</span>
     <select id="meetingSel" title="聯賽篩選">{lg_opts}</select>
@@ -644,6 +659,7 @@ def render_page(model: dict, meta: dict | None = None) -> str:
 
   <div class="panel on" id="p-live">
     <div class="pills" id="pills"></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="btnHighWater" aria-pressed="false">⚽ 只看高水</button></div>
     <div id="matches"></div>
     <div id="chartbox"></div>
   </div>

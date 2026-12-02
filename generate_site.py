@@ -641,6 +641,7 @@ def build_html(comps: list) -> str:
         <label>狀態<select id="status-filter">{status_options}</select></label>
         <label>日期<select id="date-filter">{date_options}</select></label>
         <label class="check"><input type="checkbox" id="high-only"> 只看高水</label>
+        <button type="button" id="high-water-btn" class="filter-btn" aria-pressed="false">高水</button>
         <button type="button" id="reset-filters">重設</button>
       </div>
       <p id="filter-count" aria-live="polite" class="filter-count">顯示全部 {len(comps)} 場</p>
@@ -654,6 +655,7 @@ def build_html(comps: list) -> str:
       const statusFilter = document.getElementById('status-filter');
       const dateFilter = document.getElementById('date-filter');
       const highOnly = document.getElementById('high-only');
+      const highWaterBtn = document.getElementById('high-water-btn');
       const reset = document.getElementById('reset-filters');
       const count = document.getElementById('filter-count');
       function apply() {
@@ -678,11 +680,17 @@ def build_html(comps: list) -> str:
         count.textContent = '顯示 ' + visible + ' / ' + cards.length + ' 場';
       }
       [search, statusFilter, dateFilter, highOnly].forEach(el => el.addEventListener('input', apply));
+      highWaterBtn.addEventListener('click', function () {
+        highOnly.checked = !highOnly.checked;
+        highWaterBtn.setAttribute('aria-pressed', highOnly.checked ? 'true' : 'false');
+        apply();
+      });
       reset.addEventListener('click', function () {
         search.value = '';
         statusFilter.value = 'all';
         dateFilter.value = 'all';
         highOnly.checked = false;
+        highWaterBtn.setAttribute('aria-pressed', 'false');
         apply();
       });
       apply();
@@ -693,7 +701,7 @@ def build_html(comps: list) -> str:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>馬會足智彩高低水對比 · 14 日測試</title>
+  <title>⚽ 馬會足智彩高低水對比 · 14 日測試</title>
   <meta name="description" content="香港馬會足智彩讓球盤與外圍亞洲盤同一盤口水位對比。資料時間以香港時間標示。">
   <meta name="robots" content="noindex, nofollow">
   <style>
@@ -779,7 +787,7 @@ def build_html(comps: list) -> str:
   <header class="top">
     <div class="wrap">
       <p class="kicker">14 日測試　2026-11-30 至 2026-12-14</p>
-      <h1>馬會足智彩高低水對比</h1>
+      <h1>⚽ 馬會足智彩高低水對比</h1>
       <p class="lead">官方讓球盤對同一盤口外圍亞洲盤水位。只標盤口對比，不是派彩保證，實際以馬會公布為準。</p>
       <p class="stamp">頁面生成：<strong>{esc(generated)}</strong><br>
       官方 GraphQL 擷取：<strong>{esc(official_from)}</strong><br>
