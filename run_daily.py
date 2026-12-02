@@ -102,7 +102,154 @@ def load_gql(name: str) -> str:
         return Q.MATCH_ODDS
     if name == "ALL_MATCH_LIST":
         return Q.ALL_MATCH_LIST
+    if name == "MATCH_RESULTS":
+        return Q.MATCH_RESULTS
     raise KeyError(name)
+
+
+def fetch_match_results(days_back: int = 3, pages: int = 6) -> dict[str, dict]:
+    """Official settled results from the dedicated result endpoint.
+
+    HKJC keeps roughly the last 30 days in matchResult and returns nothing for
+    pages larger than 20 rows, so we page by 20. Only rows with a confirmed
+    score are returned, keyed by BOTH the GraphQL id and the frontEndId so the
+    caller can join against either.
+    """
+    gql_text = load_gql("MATCH_RESULTS")
+    end = now_hkt().date()
+    start = end - timedelta(days=days_back)
+    out: dict[str, dict] = {}
+    total = None
+    for page in range(pages):
+        start_index = 1 + page * 20
+        variables = {
+            "startDate": start.strftime("%Y%m%d"),
+            "endDate": end.strftime("%Y%m%d"),
+            "startIndex": start_index,
+            "endIndex": start_index + 19,
+            "teamId": None,
+        }
+        try:
+            data = http_json_post(GQL, {"query": gql_text, "variables": variables},
+                                  RAW / f"match_results_{page + 1}.body")
+        except Exception as e:
+            print("RESULTS PAGE FAIL", page + 1, type(e).__name__, str(e)[:80])
+            break
+        if data.get("errors"):
+            print("RESULTS ERRORS", str(data["errors"])[:200])
+            break
+        if total is None:
+            total = (data.get("data") or {}).get("matchNumByDate", {}).get("total")
+        rows = (data.get("data") or {}).get("matches") or []
+        if not rows:
+            break
+        for m in rows:
+            entry = summarise_result(m)
+            if not entry:
+                continue
+            for key in filter(None, (m.get("id"), m.get("frontEndId"))):
+                out[str(key)] = entry
+        print("results page", page + 1, "rows", len(rows), "kept", len(out), "total", total)
+        if total is not None and start_index + 19 >= int(total):
+            break
+        time.sleep(0.4)
+    return out
+
+
+def summarise_result(m: dict) -> dict | None:
+    """Reduce a matchResult node to the fields the report needs.
+
+    resultType 1 + stageId 5 is the confirmed full-time score. older entries
+    repeat the same full-time score across several stageIds, so the last
+    confirmed full-time row wins.
+    """
+    results = m.get("results") or []
+    final = None
+    for r in results:
+        if r.get("resultType") != 1:
+            continue
+        if r.get("stageId") != 5:
+            continue
+        if r.get("homeResult") is None or r.get("awayResult") is None:
+            continue
+        final = r
+    if final is None:
+        return None
+    hs, as_ = int(final["homeResult"]), int(final["awayResult"])
+    return {
+        "home_score": hs,
+        "away_score": as_,
+        "payout_confirmed": bool(final.get("payoutConfirmed")),
+        "result_confirm_type": final.get("resultConfirmType"),
+        "status": m.get("status"),
+        "kick_off": m.get("kickOffTime"),
+        "league": (m.get("tournament") or {}).get("name_ch"),
+        "league_en": (m.get("tournament") or {}).get("name_en"),
+        "home_ch": (m.get("homeTeam") or {}).get("name_ch"),
+        "away_ch": (m.get("awayTeam") or {}).get("name_ch"),
+        "settled_at": final.get("sequence"),
+    }
+
+
+def append_odds_history(comparisons: list[dict], captured_at: str) -> None:
+    """Append one sweep of HAD/HDC prices per match side to odds_history.json.
+
+    post_race_report.py derives "smart money" from open -> close price
+    movement, which needs at least two sweeps. Each sweep appends one row per
+    (race_id, horse_no) so the file grows over the day. Rows are deduplicated
+    on (race_id, horse_no, captured_at) so re-running within the same second
+    does not double-count. The file is capped so it cannot grow unbounded.
+    """
+    path = ROOT / "odds_history.json"
+    rows: list[dict] = []
+    if path.exists():
+        try:
+            existing = json.loads(path.read_text(encoding="utf-8"))
+            loaded = existing.get("snapshots") if isinstance(existing, dict) else existing
+            if isinstance(loaded, list):
+                rows = [r for r in loaded if isinstance(r, dict)]
+        except Exception:
+            rows = []
+
+    seen = {(r.get("race_id"), r.get("horse_no"), r.get("captured_at")) for r in rows}
+    added = 0
+    for c in comparisons:
+        race_id = c.get("frontEndId") or c.get("id")
+        if not race_id:
+            continue
+        ko = parse_kickoff(c.get("kickOff"))
+        minutes_to_post = None
+        if ko:
+            minutes_to_post = int((ko - now_hkt()).total_seconds() // 60)
+        had = c.get("official_had") or {}
+        hdc = c.get("official_hdc") or {}
+        sides = (
+            (1, had.get("decimal_home"), hdc.get("decimal_home")),
+            (2, had.get("decimal_away"), hdc.get("decimal_away")),
+        )
+        for horse_no, win_odds, place_odds in sides:
+            if win_odds is None and place_odds is None:
+                continue
+            key = (race_id, horse_no, captured_at)
+            if key in seen:
+                continue
+            seen.add(key)
+            rows.append({
+                "race_id": race_id,
+                "horse_no": horse_no,
+                "captured_at": captured_at,
+                "minutes_to_post": minutes_to_post,
+                "win_odds": fnum(win_odds),
+                "place_odds": fnum(place_odds),
+                "status": c.get("status"),
+            })
+            added += 1
+
+    # keep the newest 60k rows (~ several months of 3-daily sweeps)
+    if len(rows) > 60000:
+        rows = rows[-60000:]
+    path.write_text(json.dumps({"snapshots": rows}, ensure_ascii=False), encoding="utf-8")
+    print("odds_history rows", len(rows), "added", added)
 
 
 def parse_kickoff(s: str | None) -> datetime | None:
@@ -510,6 +657,15 @@ def main() -> None:
 
     print("tipsme schedules after extras", len(schedules))
 
+    # 2b. official settled results (placings / scores / dividends)
+    print("fetch official results")
+    try:
+        official_results = fetch_match_results(days_back=3, pages=8)
+    except Exception as e:
+        print("RESULTS FETCH FAIL", type(e).__name__, str(e)[:120])
+        official_results = {}
+    print("official results keyed", len(official_results))
+
     # 3. pair
     comparisons = []
     unmatched = []
@@ -559,6 +715,16 @@ def main() -> None:
             notes.append("未在 Tipsme 公開賽事表對上同一場，故無外圍讓球比較。")
             unmatched.append(meta["frontEndId"])
 
+        # official settled result wins over the in-play runningResult
+        off = official_results.get(str(mid)) or official_results.get(str(meta["frontEndId"])) or {}
+        score = None
+        if off:
+            score = {"homeScore": off["home_score"], "awayScore": off["away_score"]}
+        elif meta.get("runningResult"):
+            score = {"homeScore": (meta.get("runningResult") or {}).get("homeScore"),
+                     "awayScore": (meta.get("runningResult") or {}).get("awayScore")}
+        status = "FINISHED" if off else meta["status"]
+
         comparisons.append({
             "frontEndId": meta["frontEndId"],
             "id": mid,
@@ -567,10 +733,10 @@ def main() -> None:
             "home_en": meta["home_en"], "away_en": meta["away_en"],
             "league": meta["league_ch"], "league_en": meta["league_en"],
             "kickOff": meta["kickOffTime"],
-            "status": meta["status"],
-            "score": ({"homeScore": (meta.get("runningResult") or {}).get("homeScore"),
-                       "awayScore": (meta.get("runningResult") or {}).get("awayScore")}
-                      if meta.get("runningResult") else None),
+            "status": status,
+            "score": score,
+            "settled": bool(off),
+            "payout_confirmed": off.get("payout_confirmed") if off else None,
             "sellingPools": meta["sellingPools"],
             "official_had": had,
             "official_hdc": hdc,
@@ -608,6 +774,28 @@ def main() -> None:
         json.dumps(meta_out, ensure_ascii=False, indent=2), encoding="utf-8")
     print("DONE comparisons", len(comparisons), "unmatched", len(unmatched))
     print("with hdc", n_with_hdc, "with overseas", n_with_os)
+
+    # 4. append this sweep's prices to odds_history.json (the smart-money
+    #    engine in post_race_report.py needs open -> close trajectories; a
+    #    single comparisons.json snapshot has no time dimension).
+    try:
+        append_odds_history(comparisons, iso_hkt())
+    except Exception as e:
+        print("HISTORY WRITE FAIL", type(e).__name__, str(e)[:120])
+
+    # 5. dual-write into Cloudflare D1 (local JSON stays the fallback cache).
+    #    Silently skipped when no transport env vars are configured.
+    try:
+        import db_sync
+        payload = db_sync.build_payload(comparisons)
+        transport = db_sync.get_transport()
+        if transport is None:
+            print("D1 SKIP: no transport configured (local JSON only)")
+        else:
+            res = db_sync.sync_payload(payload, transport)
+            print("D1 SYNC", json.dumps(res, ensure_ascii=False)[:300])
+    except Exception as e:
+        print("D1 SYNC SKIP", type(e).__name__, str(e)[:160])
 
 
 if __name__ == "__main__":

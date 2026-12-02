@@ -5,6 +5,16 @@ name = "hkjc-odds-14day"
 main = "src/worker.js"
 compatibility_date = "2026-11-30"
 
+# Cloudflare D1 — Racing Intelligence Platform persistent store.
+# Create the database first, then paste the returned id here:
+#   npx wrangler d1 create hkjc-odds-db
+# Apply the schema:
+#   npx wrangler d1 execute hkjc-odds-db --file=schema.sql
+[[d1_databases]]
+binding = "DB"
+database_name = "hkjc-odds-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
 # Optional once a dedicated Worker exists (12:00 香港時間 = 04:00 UTC):
 # [triggers]
 # crons = ["0 4 * * *"]

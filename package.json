@@ -1,0 +1,25 @@
+{
+  "name": "hkjc-odds-14day",
+  "version": "1.0.0",
+  "description": "公開頁：[https://hkteddychan.github.io/hkjc-odds-14day/](https://hkteddychan.github.io/hkjc-odds-14day/)",
+  "main": "index.js",
+  "scripts": {
+    "dev": "wrangler dev --local --port 8799",
+    "d1:schema": "wrangler d1 execute hkjc-odds-db --local --file=schema.sql",
+    "d1:schema:remote": "wrangler d1 execute hkjc-odds-db --remote --file=schema.sql",
+    "deploy": "wrangler deploy"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hkteddychan/hkjc-odds-14day.git"
+  },
+  "keywords": [],
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/hkteddychan/hkjc-odds-14day/issues"
+  },
+  "homepage": "https://github.com/hkteddychan/hkjc-odds-14day#readme",
+  "devDependencies": {
+    "wrangler": "^4.170.0"
+  }
+}

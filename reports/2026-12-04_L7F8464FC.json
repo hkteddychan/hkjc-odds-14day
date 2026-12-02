@@ -1,0 +1,65 @@
+{
+  "meeting_id": "2026-12-04_L7F8464FC",
+  "summary": {
+    "meeting_id": "2026-12-04_L7F8464FC",
+    "generated_at": "2026-12-02T12:29:37+08:00",
+    "matches": 1,
+    "settled_matches": 0,
+    "smart_money": {
+      "bets": 0,
+      "wins": 0,
+      "strike_rate_pct": null,
+      "flat_stake": 100.0,
+      "staked": 0,
+      "returned": 0,
+      "pnl": 0,
+      "roi_pct": null,
+      "picks": []
+    },
+    "false_favorites": {
+      "count": 0,
+      "picks": []
+    },
+    "stealth_winners": {
+      "count": 0,
+      "picks": []
+    },
+    "drifters": {
+      "count": 0,
+      "picks": []
+    },
+    "side_leaderboard": [],
+    "league_leaderboard": [],
+    "bias_summary": [
+      {
+        "band": "rank1",
+        "label": "熱門（排頭 1）",
+        "bets": 0,
+        "wins": 0,
+        "win_rate_pct": null,
+        "home_wins": 0,
+        "away_wins": 0
+      },
+      {
+        "band": "rank2_3",
+        "label": "次熱（排 2–3）",
+        "bets": 0,
+        "wins": 0,
+        "win_rate_pct": null,
+        "home_wins": 0,
+        "away_wins": 0
+      },
+      {
+        "band": "rank4plus",
+        "label": "冷門（排 4 或之後）",
+        "bets": 0,
+        "wins": 0,
+        "win_rate_pct": null,
+        "home_wins": 0,
+        "away_wins": 0
+      }
+    ]
+  },
+  "narrative_zh": "【2026-12-04_L7F8464FC】共 1 場，已開賽 0 場。\n本場未見符合跌幅門檻的聰明錢訊號（或尚未有完整賠率時間序列）。\n沒有低於 2.8 倍的大熱倒灶。\n檔位偏差：熱門（排頭 1） 0/0（None%）；次熱（排 2–3） 0/0（None%）；冷門（排 4 或之後） 0/0（None%）。\n數據只作盤口分析參考，並非投注建議；請以馬會官方公布為準。",
+  "generated_at": "2026-12-02T12:29:37+08:00"
+}
