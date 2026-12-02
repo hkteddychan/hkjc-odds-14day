@@ -1,20 +1,29 @@
-# 14-day HKJC odds comparison test. Do not deploy until an already-available
-# Cloudflare account / Worker target is confirmed. Do not bind this to an
-# unrelated existing workers.dev hostname.
+# hkjc-odds-14day — Racing Intelligence Platform
+#
+# Storage backend: Cloudflare KV (`ODDS_KV`).
+# The deployment token on this account has Workers / Pages / KV / DNS scope but
+# no D1 scope (`/d1/database` -> 401 Account auth error), so KV is the live
+# store. `src/worker.js` remains the original D1 implementation for the day
+# D1:Edit is granted; `src/worker_kv.js` is the deployed one.
 name = "hkjc-odds-14day"
-main = "src/worker.js"
+main = "src/worker_kv.js"
 compatibility_date = "2026-11-30"
 
-# Cloudflare D1 — Racing Intelligence Platform persistent store.
-# Create the database first, then paste the returned id here:
-#   npx wrangler d1 create hkjc-odds-db
-# Apply the schema:
-#   npx wrangler d1 execute hkjc-odds-db --file=schema.sql
-[[d1_databases]]
-binding = "DB"
-database_name = "hkjc-odds-db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+# Live persistent store.
+[[kv_namespaces]]
+binding = "ODDS_KV"
+id = "a6b69a5151e64bf48f21265c6e5110b9"
 
-# Optional once a dedicated Worker exists (12:00 香港時間 = 04:00 UTC):
+# --- D1 (disabled: token lacks D1 scope) -----------------------------------
+# To switch back once D1:Edit is available:
+#   npx wrangler d1 create hkjc-odds-db
+#   npx wrangler d1 execute hkjc-odds-db --remote --file=schema.sql
+#   set main = "src/worker.js" and re-enable the binding below
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "hkjc-odds-db"
+# database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+# Daily 12:00 HKT (04:00 UTC) refresh, once the ingest secret is in place.
 # [triggers]
 # crons = ["0 4 * * *"]
