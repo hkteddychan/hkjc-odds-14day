@@ -3,23 +3,29 @@
  *
  * Why KV instead of D1: the deployment token on this account has Workers /
  * Pages / KV / DNS privileges but no D1 scope, so `wrangler d1 create` is
- * rejected with a 10000 auth error. KV is fully writable, so the same read
- * APIs are implemented over KV with a denormalised key layout that keeps
- * `history` / `backtest` answerable without SQL joins.
+ * rejected with error 10000. KV is fully writable, so the same read APIs are
+ * implemented over KV.
+ *
+ * DESIGN NOTE — document granularity is the whole ballgame here.
+ * An earlier revision stored one KV entry per runner, per odds snapshot and
+ * per flat row. A full ingest is 31 meetings + 64 races + 128 runners + 128
+ * snapshots, so that layout needed ~1300 KV operations in a single request,
+ * blew the subrequest budget, and timed out having written only the meeting
+ * rows (symptom: /api/meetings returned 31, /api/history returned 0).
+ * Documents are therefore stored at RACE granularity: one read and two writes
+ * per race, with runners, odds series and results nested inside. Same payload
+ * is now ~190 operations and fits in one invocation.
+ * Do not split these back into per-runner keys.
  *
  * Key layout
- *   m/<meeting_id>              -> meeting row (+ races/completed counters)
- *   r/<race_id>                 -> race row (+ meeting_id)
- *   x/<race_id>                 -> match_extra row
- *   u/<race_id>/<horse_no>      -> runner row
- *   o/<race_id>/<horse_no>      -> [snapshot, ...]  odds time-series, asc
- *   res/<race_id>/<horse_no>    -> result row
- *   rep/<meeting_id>            -> post-race report
- *   idx/meetings                -> [meeting_id, ...]
- *   idx/races/<meeting_id>      -> [race_id, ...]
- *   idx/runners/<race_id>       -> [horse_no, ...]
- *   idx/latest_report           -> meeting_id
- *   idx/flat/<race_id>/<horse_no> -> history/backtest denormalised document
+ *   idx/meetings            -> [meeting_id, ...]
+ *   idx/races/<meeting_id>  -> [race_id, ...]
+ *   idx/latest_report       -> meeting_id
+ *   m/<meeting_id>          -> meeting row (+ race/completed counters)
+ *   r/<race_id>             -> { race, match_extra,
+ *                                runners:[{...fields, series:[...], result}] }
+ *   f/<race_id>             -> [flat row per runner]   (history/backtest scan)
+ *   rep/<meeting_id>        -> post-race report
  *
  * Routes
  *   GET  /                              -> embedded daily snapshot HTML
@@ -33,6 +39,11 @@
  *
  * Auth: POST /api/ingest requires `Authorization: Bearer <WORKER_INGEST_SECRET>`.
  * Read routes are public.
+ *
+ * CALLER REQUIREMENT: send a real User-Agent. Cloudflare's managed WAF answers
+ * 403 "error code: 1010" to the string `Python-urllib/*` before the Worker
+ * runs at all, which looks like an auth bug but is not. `db_sync.py` already
+ * sends `hkjc-odds-14day/db_sync`; keep it.
  */
 
 import { HTML } from "./snapshot.js";
@@ -50,23 +61,26 @@ function fail(message, status = 400) {
   return json({ ok: false, error: String(message) }, status);
 }
 
-// KV helpers -----------------------------------------------------------------
-// KV is eventually consistent and has a 25 MiB value cap; every document here
-// is a single race/meeting so we stay far below it.
-const kvGet = async (env, key) => env.ODDS_KV.get(key, "json");
+// ---------------------------------------------------------------------------
+// KV helpers
+// ---------------------------------------------------------------------------
+
+const kvGet = (env, key) => env.ODDS_KV.get(key, "json");
 const kvPut = (env, key, val) => env.ODDS_KV.put(key, JSON.stringify(val));
 
-async function kvGetMany(env, keys) {
-  if (!keys.length) return [];
-  // KV has no native multi-get; bounded concurrency keeps ingest fast without
-  // exhausting the per-invocation subrequest budget.
-  const out = new Array(keys.length);
-  const BATCH = 20;
-  for (let i = 0; i < keys.length; i += BATCH) {
-    const slice = keys.slice(i, i + BATCH);
-    const vals = await Promise.all(slice.map((k) => kvGet(env, k)));
-    vals.forEach((v, j) => { out[i + j] = v; });
-  }
+// Bounded-concurrency map. Unbounded Promise.all over hundreds of KV ops is the
+// other way to blow the subrequest budget; this keeps the pool sane.
+async function pool(items, fn, limit = 20) {
+  const out = new Array(items.length);
+  let cursor = 0;
+  const lanes = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    for (;;) {
+      const i = cursor++;
+      if (i >= items.length) return;
+      out[i] = await fn(items[i], i);
+    }
+  });
+  await Promise.all(lanes);
   return out;
 }
 
@@ -77,13 +91,13 @@ async function kvGetMany(env, keys) {
 const nz = (v) => (v === undefined || v === null || v === "" ? null : v);
 const num = (v) => (v === undefined || v === null || v === "" ? null : Number(v));
 
-function flatDoc(runner, race, meeting, extra, series, result) {
-  const open = series.length ? num(series[0].win_odds) : null;
-  const close = series.length ? num(series[series.length - 1].win_odds) : null;
+function flatRow(runner, race, meeting, extra, series, result) {
+  const first = series.length ? series[0] : null;
+  const last = series.length ? series[series.length - 1] : null;
   return {
     race_id: runner.race_id,
     horse_no: runner.horse_no,
-    horse_name: runner.horse_name,
+    horse_name: nz(runner.horse_name),
     horse_code: nz(runner.horse_code),
     jockey: nz(runner.jockey),
     trainer: nz(runner.trainer),
@@ -95,8 +109,8 @@ function flatDoc(runner, race, meeting, extra, series, result) {
     meeting_id: nz(race && race.meeting_id),
     race_date: nz(meeting && meeting.race_date),
     venue: nz(meeting && meeting.venue),
-    open_odds: open,
-    close_odds: close,
+    open_odds: first ? num(first.win_odds) : null,
+    close_odds: last ? num(last.win_odds) : null,
     placing: result ? num(result.placing) : null,
     finish_time: result ? nz(result.finish_time) : null,
     win_dividend: result ? num(result.win_dividend) : null,
@@ -128,11 +142,10 @@ async function handleIngest(request, env) {
   const reports = payload.reports || [];
   const extras = payload.match_extra || [];
 
-  const raceById = new Map(races.map((r) => [r.race_id, r]));
   const meetingById = new Map(meetings.map((m) => [m.meeting_id, m]));
   const extraById = new Map(extras.map((x) => [x.race_id, x]));
 
-  // group snapshots / results per runner
+  // group snapshots per runner, ordered oldest -> newest
   const seriesBy = new Map();
   for (const s of snapshots) {
     const k = s.race_id + "/" + s.horse_no;
@@ -144,7 +157,6 @@ async function handleIngest(request, env) {
   }
   const resultBy = new Map(results.map((r) => [r.race_id + "/" + r.horse_no, r]));
 
-  // group runners per race
   const runnersByRace = new Map();
   for (const r of runners) {
     if (!runnersByRace.has(r.race_id)) runnersByRace.set(r.race_id, []);
@@ -160,16 +172,21 @@ async function handleIngest(request, env) {
   let written = 0;
   const put = async (k, v) => { await kvPut(env, k, v); written += 1; };
 
-  // 1. meetings with counters
-  const meetingIds = [];
-  for (const m of meetings) {
+  // Previous race docs, fetched in bulk so odds series accumulate across daily
+  // runs (each run posts one snapshot; the series must grow, not reset).
+  const prevDocs = await pool(races, (r) => kvGet(env, "r/" + r.race_id), 20);
+  const prevByRace = new Map(races.map((r, i) => [r.race_id, prevDocs[i]]));
+
+  // 1. meeting docs with counters
+  const prevMeetings = await pool(meetings, (m) => kvGet(env, "m/" + m.meeting_id), 20);
+  await pool(meetings, async (m, i) => {
     const rids = racesByMeeting.get(m.meeting_id) || [];
     const completed = rids.filter((rid) => {
-      const race = raceById.get(rid);
+      const race = races.find((x) => x.race_id === rid);
       return race && String(race.status || "").toUpperCase() === "COMPLETED";
     }).length;
-    const prev = await kvGet(env, "m/" + m.meeting_id);
-    const merged = {
+    const prev = prevMeetings[i];
+    await put("m/" + m.meeting_id, {
       meeting_id: m.meeting_id,
       race_date: nz(m.race_date),
       venue: nz(m.venue),
@@ -179,98 +196,157 @@ async function handleIngest(request, env) {
       updated_at: new Date().toISOString(),
       races: rids.length || (prev && prev.races) || 0,
       completed_races: rids.length ? completed : (prev && prev.completed_races) || 0,
-    };
-    await put("m/" + m.meeting_id, merged);
-    meetingIds.push(m.meeting_id);
-  }
-  if (meetingIds.length) {
+    });
+  }, 16);
+
+  if (meetings.length) {
     const prevIdx = (await kvGet(env, "idx/meetings")) || [];
-    const set = new Set([...prevIdx, ...meetingIds]);
-    await put("idx/meetings", [...set]);
+    await put("idx/meetings", [...new Set([...prevIdx, ...meetings.map((m) => m.meeting_id)])]);
   }
 
-  // 2. races + per-meeting race index
-  for (const r of races) {
-    await put("r/" + r.race_id, {
-      race_id: r.race_id,
-      meeting_id: r.meeting_id,
-      race_no: num(r.race_no),
-      race_name: nz(r.race_name),
-      race_class: nz(r.race_class),
-      distance: num(r.distance),
-      course: nz(r.course),
-      post_time: nz(r.post_time),
-      status: nz(r.status),
-      updated_at: new Date().toISOString(),
-    });
-  }
-  for (const [mid, rids] of racesByMeeting) {
-    const prev = (await kvGet(env, "idx/races/" + mid)) || [];
-    await put("idx/races/" + mid, [...new Set([...prev, ...rids])]);
-  }
+  // 2. per-meeting race index
+  const meetingKeys = [...racesByMeeting.keys()];
+  const prevRaceIdx = await pool(meetingKeys, (mid) => kvGet(env, "idx/races/" + mid), 20);
+  await pool(meetingKeys, async (mid, i) => {
+    const prev = prevRaceIdx[i] || [];
+    await put("idx/races/" + mid, [...new Set([...prev, ...racesByMeeting.get(mid)])]);
+  }, 16);
 
-  // 3. match_extra
-  for (const x of extras) {
-    await put("x/" + x.race_id, x);
-  }
-
-  // 4. runners + odds series + flat denormalised docs
-  for (const r of runners) {
-    const key = r.race_id + "/" + r.horse_no;
-    const series = seriesBy.get(key) || (await kvGet(env, "o/" + key)) || [];
-    const result = resultBy.get(key) || (await kvGet(env, "res/" + key)) || null;
-    const race = raceById.get(r.race_id) || (await kvGet(env, "r/" + r.race_id));
-    const meeting = race ? (meetingById.get(race.meeting_id) || (await kvGet(env, "m/" + race.meeting_id))) : null;
-    const extra = extraById.get(r.race_id) || (await kvGet(env, "x/" + r.race_id));
-
-    await put("u/" + key, {
-      runner_id: r.runner_id ?? key,
-      race_id: r.race_id,
-      horse_no: r.horse_no,
-      horse_code: nz(r.horse_code),
-      horse_name: nz(r.horse_name),
-      jockey: nz(r.jockey),
-      trainer: nz(r.trainer),
-      draw: num(r.draw),
-      actual_weight: num(r.actual_weight),
-      rating: num(r.rating),
-      scratched: r.scratched ? 1 : 0,
-      updated_at: new Date().toISOString(),
-    });
-    if (series.length) await put("o/" + key, series);
-    await put("idx/flat/" + key, flatDoc(r, race, meeting, extra, series, result));
-  }
-
-  // 5. per-race runner index
-  for (const [rid, arr] of runnersByRace) {
-    const prev = (await kvGet(env, "idx/runners/" + rid)) || [];
-    const nos = arr.map((x) => x.horse_no);
-    await put("idx/runners/" + rid, [...new Set([...prev, ...nos])]);
-  }
-
-  // 6. results -> also refresh the flat doc with placings
-  for (const res of results) {
-    const key = res.race_id + "/" + res.horse_no;
-    await put("res/" + key, res);
-    const runner = await kvGet(env, "u/" + key);
-    if (runner) {
-      const race = raceById.get(res.race_id) || (await kvGet(env, "r/" + res.race_id));
-      const meeting = race ? (meetingById.get(race.meeting_id) || (await kvGet(env, "m/" + race.meeting_id))) : null;
-      const extra = extraById.get(res.race_id) || (await kvGet(env, "x/" + res.race_id));
-      const series = (await kvGet(env, "o/" + key)) || [];
-      await put("idx/flat/" + key, flatDoc(runner, race, meeting, extra, series, res));
+  // 3. one document per race: race + extra + runners (each with series/result)
+  await pool(races, async (race) => {
+    const rid = race.race_id;
+    const prev = prevByRace.get(rid) || null;
+    const prevRunners = new Map();
+    if (prev && Array.isArray(prev.runners)) {
+      for (const pr of prev.runners) prevRunners.set(String(pr.horse_no), pr);
     }
+    const meeting = meetingById.get(race.meeting_id) || null;
+
+    const incoming = (runnersByRace.get(rid) || []).map((r) => {
+      const key = rid + "/" + r.horse_no;
+      const priorRunner = prevRunners.get(String(r.horse_no)) || null;
+      const merged = new Map();
+      for (const s of (priorRunner && priorRunner.series) || []) merged.set(String(s.captured_at), s);
+      for (const s of seriesBy.get(key) || []) merged.set(String(s.captured_at), s);
+      const series = [...merged.values()]
+        .sort((a, b) => String(a.captured_at).localeCompare(String(b.captured_at)));
+      const result = resultBy.get(key) || (priorRunner && priorRunner.result) || null;
+      return {
+        race_id: rid,
+        horse_no: r.horse_no,
+        horse_code: nz(r.horse_code),
+        horse_name: nz(r.horse_name),
+        jockey: nz(r.jockey),
+        trainer: nz(r.trainer),
+        draw: num(r.draw),
+        actual_weight: num(r.actual_weight),
+        rating: num(r.rating),
+        scratched: r.scratched ? 1 : 0,
+        series,
+        result,
+      };
+    }).sort((a, b) => (a.horse_no ?? 0) - (b.horse_no ?? 0));
+
+    // If this run carried no runners for the race (results-only payload), keep
+    // the previous bucket rather than wiping the race.
+    const bucket = incoming.length ? incoming : ((prev && prev.runners) || []);
+
+    const doc = {
+      race: {
+        race_id: rid,
+        meeting_id: race.meeting_id,
+        race_no: num(race.race_no),
+        race_name: nz(race.race_name),
+        race_class: nz(race.race_class),
+        distance: num(race.distance),
+        course: nz(race.course),
+        post_time: nz(race.post_time),
+        status: nz(race.status),
+        updated_at: new Date().toISOString(),
+      },
+      match_extra: extraById.get(rid) || (prev && prev.match_extra) || null,
+      runners: bucket,
+    };
+    await put("r/" + rid, doc);
+    await put("f/" + rid, bucket.map((rr) =>
+      flatRow(rr, doc.race, meeting, doc.match_extra, rr.series || [], rr.result)
+    ));
+  }, 16);
+
+  // 4. snapshots arriving without race/runner rows still have to be merged into
+  // the existing race doc, otherwise odds series never accumulate when a run
+  // only refreshes prices. Symptom of missing this: `inserted: 0` and a series
+  // stuck at one timestamp forever, so drop_pct is always 0.
+  const orphanSnapRids = [...new Set(snapshots.map((s) => s.race_id))]
+    .filter((rid) => !runnersByRace.has(rid));
+  for (const rid of orphanSnapRids) {
+    const doc = await kvGet(env, "r/" + rid);
+    if (!doc) continue;
+    const meeting = meetingById.get(doc.race.meeting_id) ||
+      (await kvGet(env, "m/" + doc.race.meeting_id));
+    let changed = false;
+    for (const rr of doc.runners || []) {
+      const key = rid + "/" + rr.horse_no;
+      const incoming = seriesBy.get(key) || [];
+      if (!incoming.length) continue;
+      const merged = new Map();
+      for (const s of rr.series || []) merged.set(String(s.captured_at), s);
+      for (const s of incoming) merged.set(String(s.captured_at), s);
+      rr.series = [...merged.values()]
+        .sort((a, b) => String(a.captured_at).localeCompare(String(b.captured_at)));
+      const res = resultBy.get(key);
+      if (res) rr.result = res;
+      changed = true;
+    }
+    if (!changed) continue;
+    await put("r/" + rid, doc);
+    await put("f/" + rid, doc.runners.map((rr) =>
+      flatRow(rr, doc.race, meeting, doc.match_extra, rr.series || [], rr.result)
+    ));
   }
 
-  // 7. post-race reports
-  let latestReport = null;
+  // 5. results arriving without runner rows still need a flat refresh
+  const orphanRids = [...new Set(results.map((r) => r.race_id))]
+    .filter((rid) => !runnersByRace.has(rid));
+  for (const rid of orphanRids) {
+    const doc = await kvGet(env, "r/" + rid);
+    if (!doc) continue;
+    const meeting = meetingById.get(doc.race.meeting_id) ||
+      (await kvGet(env, "m/" + doc.race.meeting_id));
+    let changed = false;
+    for (const rr of doc.runners || []) {
+      const res = resultBy.get(rid + "/" + rr.horse_no);
+      if (res) { rr.result = res; changed = true; }
+    }
+    if (!changed) continue;
+    await put("r/" + rid, doc);
+    await put("f/" + rid, doc.runners.map((rr) =>
+      flatRow(rr, doc.race, meeting, doc.match_extra, rr.series || [], rr.result)
+    ));
+  }
+
+  // 5. post-race reports
+  let latest = null;
   for (const rep of reports) {
+    if (!rep || !rep.meeting_id) continue;
     await put("rep/" + rep.meeting_id, rep);
-    latestReport = rep;
+    latest = rep.meeting_id;
   }
-  if (latestReport) await put("idx/latest_report", latestReport.meeting_id);
+  if (latest) await put("idx/latest_report", latest);
 
-  return json({ ok: true, inserted: written, backend: "kv" });
+  return json({
+    ok: true,
+    inserted: written,
+    backend: "kv",
+    counts: {
+      meetings: meetings.length,
+      races: races.length,
+      runners: runners.length,
+      snapshots: snapshots.length,
+      results: results.length,
+      reports: reports.length,
+    },
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -279,7 +355,7 @@ async function handleIngest(request, env) {
 
 async function handleMeetings(env) {
   const ids = (await kvGet(env, "idx/meetings")) || [];
-  const rows = (await kvGetMany(env, ids.map((id) => "m/" + id))).filter(Boolean);
+  const rows = (await pool(ids, (id) => kvGet(env, "m/" + id), 20)).filter(Boolean);
   rows.sort((a, b) =>
     String(b.race_date || "").localeCompare(String(a.race_date || "")) ||
     String(b.meeting_id).localeCompare(String(a.meeting_id))
@@ -290,35 +366,34 @@ async function handleMeetings(env) {
 async function handleRace(url, env) {
   const raceId = url.searchParams.get("race_id");
   if (!raceId) return fail("race_id is required");
-  const race = await kvGet(env, "r/" + raceId);
-  if (!race) return fail("race not found", 404);
+  const doc = await kvGet(env, "r/" + raceId);
+  if (!doc) return fail("race not found", 404);
+  const meeting = await kvGet(env, "m/" + doc.race.meeting_id);
+  const runners = doc.runners || [];
 
-  const nos = (await kvGet(env, "idx/runners/" + raceId)) || [];
-  const runnerRows = (await kvGetMany(env, nos.map((n) => "u/" + raceId + "/" + n))).filter(Boolean);
-  runnerRows.sort((a, b) => (a.horse_no ?? 0) - (b.horse_no ?? 0));
-
-  const seriesRows = (await kvGetMany(env, nos.map((n) => "o/" + raceId + "/" + n)))
-    .filter(Boolean).flat();
-  seriesRows.sort((a, b) =>
+  // Flatten the nested buckets back into the response shape the UI consumes:
+  // runners without series/result, plus separate snapshots and results arrays.
+  const snapshots = [];
+  for (const r of runners) {
+    for (const s of r.series || []) snapshots.push({ ...s, horse_no: r.horse_no });
+  }
+  snapshots.sort((a, b) =>
     (a.horse_no ?? 0) - (b.horse_no ?? 0) ||
     String(a.captured_at).localeCompare(String(b.captured_at))
   );
-
-  const resultRows = (await kvGetMany(env, nos.map((n) => "res/" + raceId + "/" + n)))
-    .filter(Boolean);
-  resultRows.sort((a, b) => (a.horse_no ?? 0) - (b.horse_no ?? 0));
-
-  const extra = await kvGet(env, "x/" + raceId);
-  const meeting = await kvGet(env, "m/" + race.meeting_id);
+  const resultRows = runners
+    .filter((r) => r.result)
+    .map((r) => ({ ...r.result, horse_no: r.horse_no }))
+    .sort((a, b) => (a.horse_no ?? 0) - (b.horse_no ?? 0));
 
   return json({
     ok: true,
-    race,
+    race: doc.race,
     meeting: meeting || null,
-    runners: runnerRows,
-    snapshots: seriesRows,
+    runners: runners.map(({ series, result, ...rest }) => rest),
+    snapshots,
     results: resultRows,
-    match_extra: extra || null,
+    match_extra: doc.match_extra || null,
   });
 }
 
@@ -328,27 +403,29 @@ async function handleReport(url, env) {
   if (!meetingId) return fail("no post-race report available", 404);
   const row = await kvGet(env, "rep/" + meetingId);
   if (!row) return fail("report not found for meeting_id", 404);
-  let summary = null;
-  try { summary = JSON.parse(row.summary_json); } catch (e) { summary = row.summary_json ?? null; }
+  let summary = row.summary;
+  if (summary === undefined && typeof row.summary_json === "string") {
+    try { summary = JSON.parse(row.summary_json); } catch (e) { summary = null; }
+  }
   return json({
     ok: true,
     meeting_id: meetingId,
     generated_at: row.generated_at ?? null,
-    summary,
+    summary: summary ?? null,
     narrative_zh: row.narrative_zh ?? null,
   });
 }
 
-// Full scan over flat docs. The dataset is one snapshot cycle (~hundreds of
-// runners), so a bounded scan is cheaper than maintaining secondary indexes.
+// Scan every flat race document. One doc per race keeps this to a few hundred
+// reads even across a full season of ingested meetings.
 async function scanFlat(env) {
   const out = [];
   let cursor;
   for (;;) {
-    const page = await env.ODDS_KV.list({ prefix: "idx/flat/", cursor, limit: 1000 });
+    const page = await env.ODDS_KV.list({ prefix: "f/", cursor, limit: 400 });
     if (!page.keys.length) break;
-    const vals = await kvGetMany(env, page.keys.map((k) => k.name));
-    vals.forEach((v) => { if (v) out.push(v); });
+    const docs = await pool(page.keys, (k) => kvGet(env, k.name), 20);
+    for (const d of docs) if (Array.isArray(d)) out.push(...d);
     if (page.list_complete) break;
     cursor = page.cursor;
   }
@@ -402,6 +479,7 @@ async function handleHistory(url, env) {
     ok: true,
     filters: { horse, jockey, trainer, min_drop: minDrop },
     count: items.length,
+    bets,
     roi_pct: stake ? ((returned - stake) / stake) * 100 : null,
     items: items.slice(0, 500),
   });

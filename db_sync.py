@@ -523,8 +523,33 @@ def build_statements(payload: dict) -> list[tuple[str, list]]:
 # --------------------------------------------------------------------------- #
 
 
+def _load_env_file() -> None:
+    """Load WORKER_INGEST_* from ~/.config/hkjc-odds-14day.env if unset.
+
+    Cron runs with a bare environment, so relying on shell exports means the
+    transport silently degrades to "D1 SKIP: no transport configured" every
+    scheduled run. The file is the durable source of truth; real environment
+    variables still win so a manual override behaves as expected.
+    """
+    path = Path(os.path.expanduser("~/.config/hkjc-odds-14day.env"))
+    if not path.exists():
+        return
+    try:
+        for line in path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            k, v = k.strip(), v.strip()
+            if k and not os.environ.get(k):
+                os.environ[k] = v
+    except OSError:
+        pass
+
+
 def get_transport() -> WorkerTransport | D1RestTransport | None:
     """Pick the transport from environment. Returns None when not configured."""
+    _load_env_file()
     worker_url = os.environ.get("WORKER_INGEST_URL", "").strip()
     worker_secret = os.environ.get("WORKER_INGEST_SECRET", "").strip()
     if worker_url and worker_secret:
