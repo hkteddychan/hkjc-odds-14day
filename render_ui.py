@@ -182,6 +182,32 @@ def build_model(comps: list[dict], history: dict | None = None,
         hs = score.get("homeScore")
         as_ = score.get("awayScore")
 
+        # ---- 亞洲盤(讓球)高低水 ---- label_home/label_away 由 generate_site.py 產出，
+        # 內含 label / hk_water / market_water / diff。平手盤(cond ~ 0/0)兩隊同線，
+        # 高水必須標明屬邊一隊，故加 is_flat flag + 各自 diff。
+        cond_raw = str(hdc.get("condition_raw") or "")
+        try:
+            _parts = [float(p) for p in cond_raw.replace("+", "").split("/")]
+        except ValueError:
+            _parts = []
+        # 真·平手盤 = 所有讓球值都係 0.0（例如 "0.0" 或 "0.0/0.0"）。
+        # 平/半 = "0.0/-0.5" 屬四分之一盤，唔係平手，唔可以當 flat。
+        is_flat = bool(_parts) and all(p == 0.0 for p in _parts)
+        lbl_home = c.get("label_home") or {}
+        lbl_away = c.get("label_away") or {}
+        hdc_diff_home = lbl_home.get("diff")
+        hdc_diff_away = lbl_away.get("diff")
+        # 平手盤下誰是高水：比較兩邊 hk 水位，高者勝
+        # 邊一隊係高水：優先用「高水」標籤；兩隊都唔係高水就比較馬會水位
+        high_side = None
+        if lbl_home.get("label") == "高水":
+            high_side = "home"
+        elif lbl_away.get("label") == "高水":
+            high_side = "away"
+        elif lbl_home.get("hk_water") is not None and lbl_away.get("hk_water") is not None:
+            high_side = "home" if lbl_home["hk_water"] > lbl_away["hk_water"] else "away"
+        flat_high_side = high_side
+
         matches.append({
             "race_id": race_id,
             "league": league,
@@ -202,6 +228,11 @@ def build_model(comps: list[dict], history: dict | None = None,
             "ov_away": fnum(cons.get("median_away")),
             "n_books": cons.get("n_books") or 0,
             "diff_home": diff_h,
+            "lbl_home": lbl_home,
+            "lbl_away": lbl_away,
+            "is_flat": is_flat,
+            "flat_high_side": flat_high_side,
+            "high_side": high_side,
             "notes": c.get("notes") or [],
             "sides": sides,
         })
@@ -340,6 +371,17 @@ button.btn{cursor:pointer;font-weight:700;background:linear-gradient(180deg,#172
 button.btn:active{transform:translateY(1px)}
 .btn.on{background:var(--emerald);color:#000;}
 .hint{color:var(--faint);font-size:11.5px;margin:2px 0 10px}
+/* 亞洲盤高低水標籤 */
+.wtag{display:inline-block;font-size:11px;font-weight:600;line-height:1;padding:3px 7px;border-radius:5px;margin-left:4px;white-space:nowrap}
+.wtag.high{background:rgba(16,185,129,.18);color:var(--emerald);border:1px solid rgba(16,185,129,.4)}
+.wtag.low{background:rgba(244,63,94,.16);color:var(--rose);border:1px solid rgba(244,63,94,.38)}
+.wtag.near{background:rgba(107,114,128,.18);color:var(--dim);border:1px solid rgba(107,114,128,.35)}
+.wflat{display:inline-block;font-size:10.5px;padding:2px 6px;border-radius:4px;margin-left:6px;background:rgba(56,189,248,.16);color:var(--sky);border:1px solid rgba(56,189,248,.35);white-space:nowrap}
+.flatbanner{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;padding:6px 9px;margin-top:6px;border-radius:7px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.22);color:var(--ink)}
+.flatbanner b{color:var(--sky)}
+.h2hline{display:inline-flex;align-items:baseline;gap:5px;margin:0 8px}
+.h2hwater{font-size:12px;color:var(--dim)}
+.h2hdiff{font-size:12px;font-weight:600}
 .out{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:11px;
   font-size:12.5px;color:#CBD5E1;overflow-x:auto;white-space:pre-wrap}
 .empty{color:var(--faint);text-align:center;padding:26px 10px;font-size:13px}
@@ -561,6 +603,76 @@ async function runBacktest(){
   }catch(e){ out.textContent = '未能連線 D1 API：' + e.message + '\n（需要部署 Worker + D1 才有歷史回測）'; }
 }
 
+/* ---------- 讓球盤對比 (亞洲盤高低水) ---------- */
+function wtagHtml(lbl){
+  if(!lbl || !lbl.label) return '<span class="wtag near">無數據</span>';
+  const cls = lbl.label === '高水' ? 'high' : (lbl.label === '低水' ? 'low' : 'near');
+  const d = (typeof lbl.diff === 'number') ? ((lbl.diff>=0?'+':'')+lbl.diff.toFixed(2)) : '—';
+  return '<span class="wtag '+cls+'">'+esc(lbl.label)+' '+d+'</span>';
+}
+function renderH2H(){
+  const box = document.getElementById('h2hMatches');
+  if(!box) return;
+  // 過濾條件
+  let rows = DATA.matches.filter(m => m.lbl_home && m.lbl_away && m.lbl_home.label && m.lbl_away.label);
+  const hName = (document.getElementById('qH2HHome')||{}).value?.trim();
+  const aName = (document.getElementById('qH2HAway')||{}).value?.trim();
+  const minDrop = parseFloat((document.getElementById('qH2HDrop')||{}).value);
+  if(hName) rows = rows.filter(m => (m.home_ch||'').includes(hName) || (m.away_ch||'').includes(aName||'\u0000'));
+  if(aName) rows = rows.filter(m => (m.away_ch||'').includes(aName) || (m.home_ch||'').includes(hName||'\u0000'));
+  if(!isNaN(minDrop)){
+    rows = rows.filter(m => {
+      const dh = Math.abs(m.lbl_home.diff||0), da = Math.abs(m.lbl_away.diff||0);
+      return Math.max(dh,da) >= minDrop;
+    });
+  }
+  if(!rows.length){ box.innerHTML = '<div class="empty">無符合條件嘅賽事。</div>'; return; }
+  box.innerHTML = rows.map(m => {
+    const hdcLine = m.hdc_line || '—';
+    // 平手盤：兩隊同線，必須明示高水屬邊一隊
+    // 高水隊伍：明示係邊一隊（平手盤時更加重要，兩隊同線）
+    const hs = m.high_side;
+    const hiName = hs === 'home' ? m.home_ch : m.away_ch;
+    const hiLbl  = hs === 'home' ? m.lbl_home : m.lbl_away;
+    const loName = hs === 'home' ? m.away_ch : m.home_ch;
+    const loLbl  = hs === 'home' ? m.lbl_away : m.lbl_home;
+    const hiW = hiLbl.hk_water, loW = loLbl.hk_water;
+    const hiTag = hiLbl.label || '—';
+    const loTag = loLbl.label || '—';
+    let flatNote = '';
+    if(m.is_flat){
+      flatNote = '<div class="flatbanner">⚖️ <b>平手盤（兩隊同線）</b>　'+
+        '高水：<b>'+esc(hiName||'?')+'</b> '+esc(hiTag)+' '+Number(hiW||0).toFixed(2)+
+        '　｜　低水：<b>'+esc(loName||'?')+'</b> '+esc(loTag)+' '+Number(loW||0).toFixed(2)+'</div>';
+    } else {
+      flatNote = '<div class="flatbanner">📌 亞洲盤高水：<b>'+esc(hiName||'?')+'</b>（'+esc(hiTag)+'，水位 '+Number(hiW||0).toFixed(2)+'）</div>';
+    }
+    const homeTag = wtagHtml(m.lbl_home);
+    const awayTag = wtagHtml(m.lbl_away);
+    const hDiff = (typeof m.lbl_home.diff==='number') ? ((m.lbl_home.diff>=0?'+':'')+m.lbl_home.diff.toFixed(2)) : '—';
+    const aDiff = (typeof m.lbl_away.diff==='number') ? ((m.lbl_away.diff>=0?'+':'')+m.lbl_away.diff.toFixed(2)) : '—';
+    return '<div class="card"><div class="mhead"><span class="teams">'+esc(m.home_ch)+' <span style="color:#4B5563">vs</span> '+esc(m.away_ch)+'</span>'+
+      (m.score? '<span class="score num">'+esc(m.score)+'</span>':'') +'</div>'+
+      '<div class="meta"><span><b>'+esc(m.ko)+'</b></span><span>'+esc(m.league)+'</span>'+
+        '<span class="h2hline">讓球 <b>'+esc(hdcLine)+'</b></span>'+
+        (m.is_flat?'<span class="wflat">平手</span>':'')+
+        '<span class="h2hwater">外圍線 '+esc(m.ov_line||'—')+' · '+m.n_books+' 家</span></div>'+
+      flatNote +
+      '<table><thead><tr><th>隊伍</th><th>水位</th><th>外圍基準</th><th>水位差</th><th>標籤</th></tr></thead><tbody>'+
+      '<tr><td><b>'+esc(m.home_ch||'主')+'</b><span class="wflat">主隊</span>'+(hs==='home'?' <span class="wtag high">高水隊</span>':'')+'</td>'+
+        '<td class="num">'+Number(m.lbl_home.hk_water||0).toFixed(2)+'</td>'+
+        '<td class="num">'+(m.lbl_home.market_water!=null?Number(m.lbl_home.market_water).toFixed(2):'—')+'</td>'+
+        '<td class="num '+(m.lbl_home.diff>=0.05?'pos':(m.lbl_home.diff<=-0.05?'neg':''))+'">'+hDiff+'</td>'+
+        '<td>'+homeTag+'</td></tr>'+
+      '<tr><td><b>'+esc(m.away_ch||'客')+'</b><span class="wflat">客隊</span>'+(hs==='away'?' <span class="wtag high">高水隊</span>':'')+'</td>'+
+        '<td class="num">'+Number(m.lbl_away.hk_water||0).toFixed(2)+'</td>'+
+        '<td class="num">'+(m.lbl_away.market_water!=null?Number(m.lbl_away.market_water).toFixed(2):'—')+'</td>'+
+        '<td class="num '+(m.lbl_away.diff>=0.05?'pos':(m.lbl_away.diff<=-0.05?'neg':''))+'">'+aDiff+'</td>'+
+        '<td>'+awayTag+'</td></tr>'+
+      '</tbody></table></div>';
+  }).join('');
+}
+
 /* ---------- tabs ---------- */
 function showTab(id){
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.t === id));
@@ -575,6 +687,8 @@ document.addEventListener('DOMContentLoaded', () => {
     b.classList.add('on'); moverFilter = b.dataset.mf; renderMovers();
   });
   renderRacePills(); renderMatches('__all'); renderMovers();
+  renderH2H();
+  const bh2h = document.getElementById('btnH2H'); if(bh2h) bh2h.onclick = renderH2H;
   document.getElementById('btnHist').onclick = runHistory;
   document.getElementById('btnBt').onclick = runBacktest;
 });
@@ -652,6 +766,7 @@ def render_page(model: dict, meta: dict | None = None) -> str:
     <button class="tab" data-t="radar">異動雷達</button>
     <button class="tab" data-t="report">賽後報告</button>
     <button class="tab" data-t="hist">歷史與回測</button>
+    <button class="tab" data-t="h2h">讓球盤對比</button>
   </div>
 </div>
 
@@ -681,6 +796,26 @@ def render_page(model: dict, meta: dict | None = None) -> str:
   </div>
 
   <div class="panel" id="p-hist">
+  <div class="panel" id="p-h2h">
+    <div class="row" style="margin-top:11px">
+      <button class="btn on" data-h2h="all">全部異動</button>
+      <button class="btn" data-h2h="drop20">跌幅 >20%</button>
+      <button class="btn" data-h2h="short">獨贏 <5倍</button>
+      <button class="btn" data-h2h="watch">心水馬</button>
+    </div>
+    <div class="row" style="margin-top:11px">
+      <input type="text" id="qH2HHome" placeholder="主隊/主馬名">
+      <input type="text" id="qH2HAway" placeholder="客隊/客馬名">
+      <input type="text" id="qH2HDrop" placeholder="最小跌幅 %" style="max-width:120px">
+      <button class="btn" id="btnH2H">查詢對比</button>
+    </div>
+    <div class="row" style="margin-top:11px">
+      <div id="h2hMatches"></div>
+    </div>
+    <div class="hint" style="margin-top:9px">
+      顯示每隊的官方亞洲盤（HKJC）與海外盤（Tipsme/Pinnacle）的讓球線，以及高水/低水/近水標籤。
+    </div>
+  </div>
     <div class="card">
       <div class="mhead"><span class="teams">歷史搜尋</span></div>
       <div class="row">
