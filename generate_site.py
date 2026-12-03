@@ -829,12 +829,33 @@ def build_html(comps: list) -> str:
 """
 
 
+def terminal_redirect_html() -> str:
+    """terminal.html is now a redirect: the Terminal UI lives at index.html.
+
+    Kept as a file (rather than deleted) so old links/bookmarks keep working.
+    """
+    return """<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<title>馬會足智彩高低水對比（14 日測試）</title>
+<meta http-equiv="refresh" content="0; url=index.html">
+<link rel="canonical" href="index.html">
+<meta name="robots" content="noindex,nofollow">
+</head>
+<body>
+<p>已搬去 <a href="index.html">馬會足智彩高低水對比（14 日測試）</a>。</p>
+</body>
+</html>
+"""
+
+
 def write_worker(html: str) -> None:
     """Write the generated HTML snapshot to src/snapshot.js.
 
-    src/worker.js is the hand-maintained API layer (see the file header) and is
-    NOT overwritten by this script — it imports the snapshot from here.
-    wrangler.toml is likewise source-controlled now, so the D1 binding and any
+    src/worker_kv.js is the hand-maintained API layer (see the file header)
+    and is NOT overwritten by this script — it imports the snapshot from here.
+    wrangler.toml is likewise source-controlled now, so the KV binding and any
     routes survive regeneration.
     """
     src = ROOT / "src"
@@ -864,8 +885,9 @@ def main():
     comps = recompute()
     legacy_html = build_html(comps)
 
-    # Phase 4: the dark-mode tabbed Racing Terminal UI is the page served at /.
-    # Built from the same comparisons plus odds_history.json / latest_report.json.
+    # Phase 5: the light Tabler UI is the page served at /. Built from the
+    # same comparisons plus odds_history.json / latest_report.json.
+    # render_page takes the history dict so the 14-day tab can render.
     page = None
     try:
         import render_ui
@@ -876,9 +898,10 @@ def main():
             meta = json.loads((ROOT / "fetch-meta.json").read_text(encoding="utf-8"))
         except Exception:
             meta = {}
-        page = render_ui.render_page(model, meta)
-        (ROOT / "terminal.html").write_text(page, encoding="utf-8")
-        print("terminal.html written", len(page), "bytes",
+        page = render_ui.render_page(model, meta, history)
+        # terminal.html is a redirect to index.html (old Terminal filename).
+        (ROOT / "terminal.html").write_text(terminal_redirect_html(), encoding="utf-8")
+        print("terminal.html redirect written",
               "matches", len(model["matches"]), "movers", len(model["movers"]))
     except Exception as e:
         import traceback
