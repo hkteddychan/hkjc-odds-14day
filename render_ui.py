@@ -1,31 +1,47 @@
 #!/usr/bin/env python3
-"""render_ui.py — Dark-mode Racing Terminal UI for hkjc-odds-14day.
+"""render_ui.py — Light Tabler UI for hkjc-odds-14day (Phase 5, Issue #5).
 
-Renders a self-contained, mobile-first, zero-build HTML page (Phase 4 of
-Issue #1) from the same `comparisons` list that generate_site.py already
-builds. Nothing here touches the network: the page is static output, with
-optional D1 API calls at runtime that degrade gracefully when offline.
+Renders a self-contained, mobile-first, zero-build HTML page from the same
+`comparisons` list that generate_site.py already builds. Nothing here touches
+the network: the page is static output, with optional API calls at runtime
+that degrade gracefully when offline.
 
-Design system
-  bg #0B0F19 | card #111827 | border #1F2937 | tabular-nums everywhere
-  emerald #10B981 sharp drop | rose #F43F5E sharp drift | amber #F59E0B watch
+Theme: Tabler 1.7.4 (MIT) vendored in assets/tabler.min.css, inlined at build
+time so the page stays self-contained (GitHub Pages + Worker snapshot both
+work with zero external requests). LIGHT ONLY — no dark mode:
+  body #f8fafc | card #ffffff | border #e2e8f0 | ink #1e293b
 
 Tabs
   1 即時賠率      race pills + runner table + inline SVG sparklines + watchlist
   2 異動雷達      cross-race movers, filters >20% / <5倍 / 心水
   3 賽後報告      KPI cards + Traditional Chinese narrative
-  4 歷史與回測    /api/history + /api/backtest forms
+  4 讓球盤對比    Asian handicap high/low water per team
+  5 14 日檢視     accumulated odds-history days (target: 14 days)
+  6 歷史與回測    /api/history + /api/backtest forms
 
-The page works with zero backend: tabs 1-3 are fully static, tab 4 falls back
-to a clear "需要 D1" notice when the API is unavailable.
+The page works with zero backend: tabs 1-5 are fully static, tab 6 falls back
+to a clear "未能連線" notice when the API is unavailable.
 """
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 HKT = timezone(timedelta(hours=8))
+
+# Tabler CSS is vendored in assets/tabler.min.css and inlined at build time.
+# If the file is missing (e.g. a partial checkout), fall back to the CDN copy.
+_TABLER_PATH = Path(__file__).resolve().parent / "assets" / "tabler.min.css"
+try:
+    _TABLER_RAW = _TABLER_PATH.read_text(encoding="utf-8")
+except Exception:
+    _TABLER_RAW = ""
+_TABLER_CSS = _TABLER_RAW.lstrip()
+if _TABLER_CSS.startswith("@charset"):
+    _TABLER_CSS = _TABLER_CSS.split("\n", 1)[1] if "\n" in _TABLER_CSS else ""
+TABLER_CDN = "https://cdn.jsdelivr.net/npm/@tabler/core@1.7.4/dist/css/tabler.min.css"
 
 
 def esc(s) -> str:
@@ -255,18 +271,90 @@ def build_model(comps: list[dict], history: dict | None = None,
     return {"matches": matches, "movers": movers, "report": report or {}}
 
 
+def build_history_days(model: dict, history: dict | None = None) -> str:
+    """Render the 14-day view: one row per day of accumulated odds history.
+
+    Shows however many days exist; under 14 days it says the history is still
+    accumulating. Purely descriptive — no odds logic lives here.
+    """
+    history = history or {}
+    name_by: dict[str, tuple[str, str, str]] = {}
+    for m in model.get("matches") or []:
+        name_by[m["race_id"]] = (m.get("home_ch") or "", m.get("away_ch") or "",
+                                 m.get("match") or "")
+    by_day: dict[str, dict] = {}
+    per_key_day: dict[tuple[str, str, int], list] = {}
+    for (rid, no), snaps in history.items():
+        for s in snaps:
+            day = str(s.get("captured_at") or "")[:10]
+            if not day or len(day) != 10:
+                continue
+            d = by_day.setdefault(day, {"races": set(), "snaps": 0, "movers": []})
+            d["races"].add(str(rid))
+            d["snaps"] += 1
+            per_key_day.setdefault((day, str(rid), no), []).append(s)
+    for (day, rid, no), snaps in per_key_day.items():
+        snaps.sort(key=lambda x: str(x.get("captured_at") or ""))
+        o = fnum(snaps[0].get("win_odds"))
+        c = fnum(snaps[-1].get("win_odds"))
+        if o and c and len(snaps) > 1:
+            pct = (o - c) / o * 100.0
+            home, away, match = name_by.get(rid, ("", "", ""))
+            nm = home if no == 1 else away
+            by_day[day]["movers"].append((pct, nm, match, o, c))
+    days = sorted(by_day, reverse=True)
+    n_days = len(days)
+    head = ('<div class="card"><div class="card-body">'
+            '<div class="h3 mb-1">14 日檢視</div>'
+            '<div class="text-secondary">測試期 2026-11-30 至 2026-12-14（14 日）。'
+            f'已累積 <strong>{n_days}</strong> 日賠率快照。'
+            + ('</div></div></div>' if n_days >= 14 else
+               ' <span class="badge bg-yellow-lt">歷史數據累積中</span></div></div></div>'))
+    if not days:
+        return (head + '<div class="alert alert-info mt-3" role="alert">'
+                '暫時未有賠率快照。每日自動更新會追加快照，14 日數據會逐日累積。</div>')
+    rows = []
+    for day in days:
+        d = by_day[day]
+        movers = sorted(d["movers"], key=lambda x: -x[0])
+        if movers:
+            pct, nm, match, o, c = movers[0]
+            top = (f'{esc(nm)}（{esc(match)}）'
+                   f' <span class="badge {"bg-green-lt" if pct >= 0 else "bg-red-lt"}">'
+                   f'{pct:+.1f}%</span>'
+                   f' <span class="text-secondary">{o:.2f} → {c:.2f}</span>')
+        else:
+            top = '<span class="text-secondary">未夠兩次抓取，未有異動</span>'
+        rows.append(
+            f'<tr><td class="num">{esc(day)}</td>'
+            f'<td class="num">{len(d["races"])}</td>'
+            f'<td class="num">{d["snaps"]}</td>'
+            f'<td>{top}</td></tr>')
+    table = ('<div class="card mt-3"><div class="table-responsive">'
+             '<table class="table table-vcenter"><thead><tr>'
+             '<th>日期</th><th>場次</th><th>快照</th><th>當日最大跌幅</th>'
+             '</tr></thead><tbody>' + "".join(rows) + '</tbody></table>'
+             '</div></div>')
+    note = ('<div class="hint mt-2">每日自動更新追加一輪快照；'
+            '每隊至少兩次抓取先計到異動。數據只作盤口分析參考，並非投注建議。</div>')
+    return head + table + note
+
+
 # --------------------------------------------------------------------------- #
-# html
+# html — light Tabler theme (LIGHT ONLY, no dark mode)
 # --------------------------------------------------------------------------- #
 
-CSS = """
+LIGHT_CSS = """
+/* Light theme on top of vendored Tabler 1.7.4. Tabler ships its own reset,
+   .card/.btn/.badge/.table/.alert/.nav-tabs/.form-control — this block only
+   redefines the app-specific classes and the light palette. */
 :root{
-  --bg:#0B0F19; --card:#111827; --card2:#0F1523; --line:#1F2937;
-  --ink:#E5E7EB; --dim:#9CA3AF; --faint:#6B7280;
-  --emerald:#10B981; --rose:#F43F5E; --amber:#F59E0B; --sky:#38BDF8;
+  --paper:#f8fafc; --ink:#1e293b; --dim:#64748b; --faint:#94a3b8;
+  --line:#e2e8f0; --cardbg:#ffffff;
+  --green:#0f766e; --green-bg:#ccfbf1; --red:#b91c1c; --red-bg:#fee2e2;
+  --amber:#b45309; --amber-bg:#fef3c7; --sky:#0369a1; --sky-bg:#e0f2fe;
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans HK",
   "PingFang HK","Microsoft JhengHei",Roboto,sans-serif;
   font-size:15px;line-height:1.5}
@@ -274,119 +362,90 @@ body{padding-bottom:72px}
 .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
 .wrap{max-width:1080px;margin:0 auto;padding:0 12px}
 
-/* sticky top bar */
-.top{position:sticky;top:0;z-index:40;background:rgba(11,15,25,.94);
+/* sticky top bar — white, light */
+.top{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.96);
   backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .top-row{display:flex;align-items:center;gap:10px;padding:10px 12px;max-width:1080px;margin:0 auto}
-.brand{font-weight:700;letter-spacing:.02em;font-size:15px;white-space:nowrap}
-.brand span{color:var(--emerald)}
+.brand{font-weight:800;letter-spacing:.01em;font-size:15px;white-space:nowrap;color:var(--ink)}
+.brand .sub{display:block;font-size:11px;font-weight:600;color:var(--dim);letter-spacing:.04em}
 .spacer{flex:1}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);
-  background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--emerald);
+  background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.dot{width:7px;height:7px;border-radius:50%;background:#10b981;
   box-shadow:0 0 0 0 rgba(16,185,129,.6);animation:pulse 2.4s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(16,185,129,.5)}
   70%{box-shadow:0 0 0 7px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
-select{background:var(--card);color:var(--ink);border:1px solid var(--line);
-  border-radius:9px;padding:6px 9px;font-size:13px;max-width:56vw}
+#meetingSel{max-width:46vw}
 
-/* tabs */
-.tabs{display:flex;gap:4px;overflow-x:auto;padding:0 12px 8px;max-width:1080px;margin:0 auto;
-  scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tab{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--dim);
-  border-radius:10px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;
-  transition:.15s;white-space:nowrap}
-.tab.on{background:linear-gradient(180deg,#132033,#0E1726);color:#fff;
-  border-color:#2A4A6B;box-shadow:0 0 0 1px rgba(56,189,248,.25) inset}
-.panel{display:none;padding-top:12px}
-.panel.on{display:block}
+/* tabs — Tabler .nav-tabs, horizontal scroll on mobile */
+.nav-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
+  max-width:1080px;margin:0 auto;padding:0 12px}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tabs .nav-link{white-space:nowrap}
 
 /* race pills */
 .pills{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .pills::-webkit-scrollbar{display:none}
-.rpill{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--dim);
+.rpill{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--dim);
   border-radius:9px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer}
-.rpill.on{color:#0B0F19;background:var(--sky);border-color:var(--sky);font-weight:700}
+.rpill.on{color:#fff;background:var(--tblr-primary);border-color:var(--tblr-primary);font-weight:700}
 
-/* cards */
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;
-  padding:13px;margin-bottom:11px}
-.card.done{border-color:#1E3B33}
+/* panels */
+.panel{display:none;padding-top:12px}
+.panel.on{display:block}
+
+/* match cards (JS-generated; deliberately NOT Tabler .card so the padding
+   rules don't collide — Tabler .card expects a .card-body child) */
+.match-card{background:var(--cardbg);border:1px solid var(--line);border-radius:12px;
+  padding:13px;margin-bottom:11px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.match-card.done{border-color:#99f6e4}
 .mhead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:3px}
 .teams{font-weight:700;font-size:15px;letter-spacing:.01em}
-.score{background:#0A2A22;color:var(--emerald);border:1px solid #14483A;
+.score{background:var(--green-bg);color:var(--green);border:1px solid #99f6e4;
   border-radius:7px;padding:1px 8px;font-weight:700;font-size:13px}
 .meta{color:var(--faint);font-size:11.5px;display:flex;gap:9px;flex-wrap:wrap;margin-bottom:10px}
 .meta b{color:var(--dim);font-weight:600}
 
 /* runner table */
-table{width:100%;border-collapse:collapse}
-th,td{padding:6px 4px;text-align:right;font-size:13px;border-bottom:1px solid #161E2E}
-th{color:var(--faint);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
-th:first-child,td:first-child{text-align:left}
-tbody tr:last-child td{border-bottom:none}
 tbody tr.exp{cursor:pointer}
-tbody tr.exp:hover{background:#0D1421}
+tbody tr.exp:hover{background:#f1f5f9}
 .team{display:flex;align-items:center;gap:7px}
-.rank{width:17px;height:17px;border-radius:5px;background:#182234;color:var(--faint);
+.rank{width:17px;height:17px;border-radius:5px;background:#f1f5f9;color:var(--faint);
   font-size:10px;font-weight:700;display:grid;place-items:center;flex:0 0 auto}
-.rank.fav{background:#0A2A22;color:var(--emerald);border:1px solid #14483A}
-.star{cursor:pointer;color:#2A3446;font-size:14px;line-height:1;user-select:none}
-.star.on{color:var(--amber);text-shadow:0 0 8px rgba(245,158,11,.55)}
+.rank.fav{background:var(--green-bg);color:var(--green);border:1px solid #99f6e4}
+.star{cursor:pointer;color:#cbd5e1;font-size:14px;line-height:1;user-select:none}
+.star.on{color:#f59e0b;text-shadow:0 0 8px rgba(245,158,11,.4)}
 
-/* movement pills */
-.mv{display:inline-block;min-width:56px;text-align:center;border-radius:6px;
-  padding:2px 6px;font-size:12px;font-weight:700}
-.mv-hot{background:#06281F;color:var(--emerald);border:1px solid #0F4A38}
-.mv-warm{background:#0A2419;color:#34D399;border:1px solid #12402E}
-.mv-flat{background:#151B28;color:var(--faint);border:1px solid #212B3D}
-.mv-cool{background:#2A1220;color:#FB7185;border:1px solid #4A1B2B}
-.mv-cold{background:#31101C;color:var(--rose);border:1px solid #5A1425}
+/* movement pills — Tabler .badge classes, kept min-width for alignment */
+.mv{display:inline-block;min-width:56px;text-align:center}
 
 /* sparkline */
 .spark{display:block}
 
-/* kpi */
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:13px}
-.kpi{background:linear-gradient(180deg,#131C2C,#0E1520);border:1px solid var(--line);
-  border-radius:13px;padding:12px}
-.kpi .k{color:var(--faint);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
-.kpi .v{font-size:21px;font-weight:800;margin-top:3px}
-.kpi .s{color:var(--dim);font-size:11.5px;margin-top:2px}
-.pos{color:var(--emerald)} .neg{color:var(--rose)} .warn{color:var(--amber)}
-
 /* narrative */
-.narr{background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:14px;
-  white-space:pre-wrap;font-size:13.5px;line-height:1.75;color:#CBD5E1}
+.narr{white-space:pre-wrap;font-size:13.5px;line-height:1.75;color:#334155}
 
 /* forms */
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px}
-input,button.btn{background:var(--card);border:1px solid var(--line);color:var(--ink);
-  border-radius:10px;padding:9px 11px;font-size:13px;font-family:inherit}
-input{flex:1;min-width:110px}
-input:focus{outline:none;border-color:#2A4A6B;box-shadow:0 0 0 3px rgba(56,189,248,.12)}
-button.btn{cursor:pointer;font-weight:700;background:linear-gradient(180deg,#17293F,#101A29);
-  border-color:#2A4A6B;color:#DBEAFE}
-button.btn:active{transform:translateY(1px)}
-.btn.on{background:var(--emerald);color:#000;}
+.frow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.frow .form-control{flex:1;min-width:110px}
+.btn.on{background:var(--tblr-primary);color:#fff;border-color:var(--tblr-primary)}
 .hint{color:var(--faint);font-size:11.5px;margin:2px 0 10px}
-/* 亞洲盤高低水標籤 */
-.wtag{display:inline-block;font-size:11px;font-weight:600;line-height:1;padding:3px 7px;border-radius:5px;margin-left:4px;white-space:nowrap}
-.wtag.high{background:rgba(16,185,129,.18);color:var(--emerald);border:1px solid rgba(16,185,129,.4)}
-.wtag.low{background:rgba(244,63,94,.16);color:var(--rose);border:1px solid rgba(244,63,94,.38)}
-.wtag.near{background:rgba(107,114,128,.18);color:var(--dim);border:1px solid rgba(107,114,128,.35)}
-.wflat{display:inline-block;font-size:10.5px;padding:2px 6px;border-radius:4px;margin-left:6px;background:rgba(56,189,248,.16);color:var(--sky);border:1px solid rgba(56,189,248,.35);white-space:nowrap}
-.flatbanner{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;padding:6px 9px;margin-top:6px;border-radius:7px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.22);color:var(--ink)}
+/* 亞洲盤高低水標籤 — Tabler .badge classes, kept margin for inline use */
+.wtag{margin-left:4px;white-space:nowrap}
+.flatbanner{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;
+  padding:6px 9px;margin-top:6px;border-radius:7px;
+  background:var(--sky-bg);border:1px solid #bae6fd;color:var(--ink)}
 .flatbanner b{color:var(--sky)}
 .h2hline{display:inline-flex;align-items:baseline;gap:5px;margin:0 8px}
 .h2hwater{font-size:12px;color:var(--dim)}
 .h2hdiff{font-size:12px;font-weight:600}
-.out{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:11px;
-  font-size:12.5px;color:#CBD5E1;overflow-x:auto;white-space:pre-wrap}
+.out{background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px;
+  font-size:12.5px;color:#334155;overflow-x:auto;white-space:pre-wrap}
 .empty{color:var(--faint);text-align:center;padding:26px 10px;font-size:13px}
 .foot{color:var(--faint);font-size:11px;text-align:center;padding:18px 12px 8px;line-height:1.7}
-a{color:var(--sky);text-decoration:none}
+.stats{font-size:12.5px;color:var(--dim)}
+.stats strong{color:var(--ink)}
+a{color:var(--tblr-primary);text-decoration:none}
 """
 
 JS = r"""
@@ -400,7 +459,7 @@ function isWatched(m, s){ return watch.has(keyOf(m, s)); }
 
 function sparkline(vals, w, h){
   const pts = (vals||[]).filter(v => typeof v === 'number' && isFinite(v));
-  if (pts.length < 2) return '<span style="color:#374151">·</span>';
+  if (pts.length < 2) return '<span style="color:#cbd5e1">·</span>';
   const min = Math.min(...pts), max = Math.max(...pts);
   const span = (max - min) || 1;
   const step = w / (pts.length - 1);
@@ -410,17 +469,17 @@ function sparkline(vals, w, h){
     const y = (h - ((v - min) / span) * (h - 3) - 1.5).toFixed(1);
     d += (i ? ' L' : 'M') + x + ',' + y;
   });
-  // falling price = money coming in -> emerald; rising = rose
+  // falling price = money coming in -> green; rising = red
   const trend = pts[pts.length-1] - pts[0];
-  const col = trend < 0 ? '#10B981' : (trend > 0 ? '#F43F5E' : '#6B7280');
+  const col = trend < 0 ? '#0d9488' : (trend > 0 ? '#dc2626' : '#94a3b8');
   return '<svg class="spark" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">' +
     '<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="1.6" ' +
     'stroke-linejoin="round" stroke-linecap="round"/></svg>';
 }
 
-function mvClass(p){ if(p===null||p===undefined) return 'mv-flat';
-  if(p>=20) return 'mv-hot'; if(p>=8) return 'mv-warm';
-  if(p<=-25) return 'mv-cold'; if(p<=-8) return 'mv-cool'; return 'mv-flat'; }
+function mvClass(p){ if(p===null||p===undefined) return 'mv badge bg-secondary-lt';
+  if(p>=20) return 'mv badge bg-green-lt'; if(p>=8) return 'mv badge bg-teal-lt';
+  if(p<=-25) return 'mv badge bg-red-lt'; if(p<=-8) return 'mv badge bg-orange-lt'; return 'mv badge bg-secondary-lt'; }
 function fmtPct(p){ return (p===null||p===undefined) ? '—' : (p>0?'+':'') + p.toFixed(1) + '%'; }
 function o(v){ return (v===null||v===undefined) ? '—' : Number(v).toFixed(2); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c =>
@@ -439,6 +498,8 @@ function renderRacePills(){
     box.querySelectorAll('.rpill').forEach(x => x.classList.remove('on'));
     b.classList.add('on');
     curLgFilter = b.dataset.lg;
+    const sel = document.getElementById('meetingSel');
+    if(sel) sel.value = curLgFilter;
     renderMatches(curLgFilter);
   });
 
@@ -471,20 +532,20 @@ function renderMatches(filter){
         '<td class="num">'+o(s.win)+'</td>' +
         '<td class="num">'+(s.implied? s.implied.toFixed(1)+'%' : '—')+'</td>' +
         '<td class="num">'+o(s.open)+'</td>' +
-        '<td><span class="mv '+mvClass(pct)+'">'+fmtPct(pct)+'</span></td>' +
+        '<td><span class="'+mvClass(pct)+'">'+fmtPct(pct)+'</span></td>' +
         '<td>'+sparkline(s.trail, 62, 20)+'</td></tr>';
     }).join('');
-    return '<div class="card'+(done?' done':'')+'">' +
-      '<div class="mhead"><span class="teams">'+esc(m.home_ch)+' <span style="color:#4B5563">vs</span> '+esc(m.away_ch)+'</span>' +
+    return '<div class="match-card'+(done?' done':'')+'">' +
+      '<div class="mhead"><span class="teams">'+esc(m.home_ch)+' <span style="color:#94a3b8">vs</span> '+esc(m.away_ch)+'</span>' +
       (m.score? '<span class="score num">'+esc(m.score)+'</span>' : '') + '</div>' +
       '<div class="meta"><span><b>'+esc(m.ko)+'</b></span><span>'+esc(m.league)+'</span>' +
         '<span>主客和 '+esc(m.had_line)+'</span><span>讓球 '+esc(m.hdc_line)+'</span>' +
         (m.ov_line!=='—'? '<span>外圍 '+esc(m.ov_line)+' · '+m.n_books+' 家</span>':'') +
         (m.diff_home!==null && m.diff_home!==undefined ?
-          '<span class="'+(m.diff_home>=0.05?'pos':(m.diff_home<=-0.05?'neg':''))+'">水位差 '+(m.diff_home>=0?'+':'')+Number(m.diff_home).toFixed(2)+'</span>':'') +
+          '<span class="'+(m.diff_home>=0.05?'text-green':(m.diff_home<=-0.05?'text-red':''))+'">水位差 '+(m.diff_home>=0?'+':'')+Number(m.diff_home).toFixed(2)+'</span>':'') +
       '</div>' +
-      '<table><thead><tr><th>球隊</th><th>主客和</th><th>隱含</th><th>開盤</th><th>異動</th><th>走勢</th></tr></thead>' +
-      '<tbody>'+body+'</tbody></table></div>';
+      '<div class="table-responsive"><table class="table table-vcenter"><thead><tr><th>球隊</th><th>主客和</th><th>隱含</th><th>開盤</th><th>異動</th><th>走勢</th></tr></thead>' +
+      '<tbody>'+body+'</tbody></table></div></div>';
   }).join('');
 
   box.querySelectorAll('.star').forEach(st => st.onclick = ev => {
@@ -502,7 +563,7 @@ function openChart(raceId){
   if(!m) return;
   const box = document.getElementById('chartbox');
   const series = m.sides.map(s => ({name: s.name, vals: s.trail}));
-  box.innerHTML = '<div class="card"><div class="mhead"><span class="teams">'+
+  box.innerHTML = '<div class="match-card"><div class="mhead"><span class="teams">'+
     esc(m.home_ch)+' vs '+esc(m.away_ch)+'</span><span class="meta" style="margin:0">賠率走勢</span></div>'+
     multiLine(series, 660, 180)+
     '<div class="hint" style="margin-top:6px">綠線下跌＝有錢入；紅線上升＝回飛。</div></div>';
@@ -514,7 +575,7 @@ function multiLine(series, w, h){
   if(all.length < 4) return '<div class="empty">未夠賠率時間序列（需要至少兩次抓取）。</div>';
   const min = Math.min(...all), max = Math.max(...all), span = (max-min)||1;
   const pad = 8, iw = w - pad*2, ih = h - pad*2;
-  const cols = ['#38BDF8','#F59E0B','#10B981','#F43F5E'];
+  const cols = ['#0284c7','#d97706','#0d9488','#dc2626'];
   let paths = '', legend = '';
   series.forEach((s, si) => {
     const vals = (s.vals||[]).filter(v => typeof v==='number');
@@ -531,7 +592,7 @@ function multiLine(series, w, h){
     legend += '<span style="color:'+c+';font-size:11.5px;margin-right:12px">■ '+esc(s.name)+'</span>';
   });
   return '<svg width="100%" height="'+h+'" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none">'+
-    '<rect x="'+pad+'" y="'+pad+'" width="'+iw+'" height="'+ih+'" fill="none" stroke="#1F2937"/>'+
+    '<rect x="'+pad+'" y="'+pad+'" width="'+iw+'" height="'+ih+'" fill="none" stroke="#e2e8f0"/>'+
     paths+'</svg><div style="margin-top:4px">'+legend+'</div>';
 }
 
@@ -547,16 +608,16 @@ function renderMovers(){
   if(moverFilter === 'watch') rows = rows.filter(x => watch.has(x.race_id + ':' + x.side_no));
   if(!rows.length){ box.innerHTML = '<div class="empty">無符合條件的異動。</div>'; return; }
   box.innerHTML = rows.slice(0, 60).map(x =>
-    '<div class="card"><div class="mhead"><span class="teams">'+esc(x.name)+'</span>'+
-    '<span class="mv '+mvClass(x.pct)+'">'+fmtPct(x.pct)+'</span>'+
+    '<div class="match-card"><div class="mhead"><span class="teams">'+esc(x.name)+'</span>'+
+    '<span class="'+mvClass(x.pct)+'">'+fmtPct(x.pct)+'</span>'+
     (x.rank===1? '<span class="rank fav">1</span>' : '')+'</div>'+
     '<div class="meta"><span>'+esc(x.match)+'</span><span>'+esc(x.league)+'</span>'+
     '<span>'+esc(x.ko)+'</span><span>'+esc(x.side)+'</span></div>'+
-    '<div class="num" style="font-size:13px;color:#9CA3AF">開 '+o(x.open)+' → 現 '+o(x.close)+'</div></div>'
+    '<div class="num" style="font-size:13px;color:#64748b">開 '+o(x.open)+' → 現 '+o(x.close)+'</div></div>'
   ).join('');
 }
 
-/* ---------- tab 4 : history / backtest ---------- */
+/* ---------- tab 6 : history / backtest ---------- */
 async function api(path){
   const r = await fetch(path, {headers:{'accept':'application/json'}});
   const j = await r.json();
@@ -583,7 +644,7 @@ async function runHistory(){
          (it.drop_pct===null?'—':it.drop_pct.toFixed(1)+'%'),
          (it.placing!==null&&it.placing!==undefined?('排名 '+it.placing):'未結算')].join('  ')
       ).join('\n');
-  }catch(e){ out.textContent = '未能連線 D1 API：' + e.message + '\n（靜態頁仍可看第 1–3 頁）'; }
+  }catch(e){ out.textContent = '未能連線 API：' + e.message + '\n（靜態頁仍可看第 1–5 頁）'; }
 }
 async function runBacktest(){
   const out = document.getElementById('btOut');
@@ -600,15 +661,15 @@ async function runBacktest(){
       '　位置率 ' + (j.place_strike_rate_pct===null?'—':j.place_strike_rate_pct.toFixed(1)+'%') +
       '\n投注額 ' + j.staked + '　回收 ' + j.returned + '　盈虧 ' + j.pnl +
       '　ROI ' + (j.roi_pct===null?'—':j.roi_pct.toFixed(1)+'%');
-  }catch(e){ out.textContent = '未能連線 D1 API：' + e.message + '\n（需要部署 Worker + D1 才有歷史回測）'; }
+  }catch(e){ out.textContent = '未能連線 API：' + e.message + '\n（需要部署 Worker 先有歷史回測）'; }
 }
 
 /* ---------- 讓球盤對比 (亞洲盤高低水) ---------- */
 function wtagHtml(lbl){
-  if(!lbl || !lbl.label) return '<span class="wtag near">無數據</span>';
-  const cls = lbl.label === '高水' ? 'high' : (lbl.label === '低水' ? 'low' : 'near');
+  if(!lbl || !lbl.label) return '<span class="badge bg-secondary-lt">無數據</span>';
+  const cls = lbl.label === '高水' ? 'bg-green-lt' : (lbl.label === '低水' ? 'bg-red-lt' : 'bg-secondary-lt');
   const d = (typeof lbl.diff === 'number') ? ((lbl.diff>=0?'+':'')+lbl.diff.toFixed(2)) : '—';
-  return '<span class="wtag '+cls+'">'+esc(lbl.label)+' '+d+'</span>';
+  return '<span class="wtag badge '+cls+'">'+esc(lbl.label)+' '+d+'</span>';
 }
 function renderH2H(){
   const box = document.getElementById('h2hMatches');
@@ -651,41 +712,47 @@ function renderH2H(){
     const awayTag = wtagHtml(m.lbl_away);
     const hDiff = (typeof m.lbl_home.diff==='number') ? ((m.lbl_home.diff>=0?'+':'')+m.lbl_home.diff.toFixed(2)) : '—';
     const aDiff = (typeof m.lbl_away.diff==='number') ? ((m.lbl_away.diff>=0?'+':'')+m.lbl_away.diff.toFixed(2)) : '—';
-    return '<div class="card"><div class="mhead"><span class="teams">'+esc(m.home_ch)+' <span style="color:#4B5563">vs</span> '+esc(m.away_ch)+'</span>'+
+    return '<div class="match-card"><div class="mhead"><span class="teams">'+esc(m.home_ch)+' <span style="color:#94a3b8">vs</span> '+esc(m.away_ch)+'</span>'+
       (m.score? '<span class="score num">'+esc(m.score)+'</span>':'') +'</div>'+
       '<div class="meta"><span><b>'+esc(m.ko)+'</b></span><span>'+esc(m.league)+'</span>'+
         '<span class="h2hline">讓球 <b>'+esc(hdcLine)+'</b></span>'+
-        (m.is_flat?'<span class="wflat">平手</span>':'')+
+        (m.is_flat?'<span class="badge bg-azure-lt">平手</span>':'')+
         '<span class="h2hwater">外圍線 '+esc(m.ov_line||'—')+' · '+m.n_books+' 家</span></div>'+
       flatNote +
-      '<table><thead><tr><th>隊伍</th><th>水位</th><th>外圍基準</th><th>水位差</th><th>標籤</th></tr></thead><tbody>'+
-      '<tr><td><b>'+esc(m.home_ch||'主')+'</b><span class="wflat">主隊</span>'+(hs==='home'?' <span class="wtag high">高水隊</span>':'')+'</td>'+
+      '<div class="table-responsive"><table class="table table-vcenter"><thead><tr><th>隊伍</th><th>水位</th><th>外圍基準</th><th>水位差</th><th>標籤</th></tr></thead><tbody>'+
+      '<tr><td><b>'+esc(m.home_ch||'主')+'</b> <span class="badge bg-secondary-lt">主隊</span>'+(hs==='home'?' <span class="badge bg-green-lt">高水隊</span>':'')+'</td>'+
         '<td class="num">'+Number(m.lbl_home.hk_water||0).toFixed(2)+'</td>'+
         '<td class="num">'+(m.lbl_home.market_water!=null?Number(m.lbl_home.market_water).toFixed(2):'—')+'</td>'+
-        '<td class="num '+(m.lbl_home.diff>=0.05?'pos':(m.lbl_home.diff<=-0.05?'neg':''))+'">'+hDiff+'</td>'+
+        '<td class="num '+(m.lbl_home.diff>=0.05?'text-green':(m.lbl_home.diff<=-0.05?'text-red':''))+'">'+hDiff+'</td>'+
         '<td>'+homeTag+'</td></tr>'+
-      '<tr><td><b>'+esc(m.away_ch||'客')+'</b><span class="wflat">客隊</span>'+(hs==='away'?' <span class="wtag high">高水隊</span>':'')+'</td>'+
+      '<tr><td><b>'+esc(m.away_ch||'客')+'</b> <span class="badge bg-secondary-lt">客隊</span>'+(hs==='away'?' <span class="badge bg-green-lt">高水隊</span>':'')+'</td>'+
         '<td class="num">'+Number(m.lbl_away.hk_water||0).toFixed(2)+'</td>'+
         '<td class="num">'+(m.lbl_away.market_water!=null?Number(m.lbl_away.market_water).toFixed(2):'—')+'</td>'+
-        '<td class="num '+(m.lbl_away.diff>=0.05?'pos':(m.lbl_away.diff<=-0.05?'neg':''))+'">'+aDiff+'</td>'+
+        '<td class="num '+(m.lbl_away.diff>=0.05?'text-green':(m.lbl_away.diff<=-0.05?'text-red':''))+'">'+aDiff+'</td>'+
         '<td>'+awayTag+'</td></tr>'+
-      '</tbody></table></div>';
+      '</tbody></table></div></div>';
   }).join('');
 }
 
 /* ---------- tabs ---------- */
 function showTab(id){
-  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.t === id));
+  document.querySelectorAll('.nav-link[data-t]').forEach(t => t.classList.toggle('active', t.dataset.t === id));
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + id));
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('.tab').forEach(t => t.onclick = () => showTab(t.dataset.t));
+  document.querySelectorAll('.nav-link[data-t]').forEach(t => t.onclick = () => showTab(t.dataset.t));
   document.querySelectorAll('[data-mf]').forEach(b => b.onclick = () => {
     document.querySelectorAll('[data-mf]').forEach(x => x.classList.remove('on'));
     b.classList.add('on'); moverFilter = b.dataset.mf; renderMovers();
   });
+  const sel = document.getElementById('meetingSel');
+  if(sel) sel.onchange = () => {
+    curLgFilter = sel.value;
+    document.querySelectorAll('.rpill').forEach(x => x.classList.toggle('on', x.dataset.lg === curLgFilter));
+    renderMatches(curLgFilter);
+  };
   renderRacePills(); renderMatches('__all'); renderMovers();
   renderH2H();
   const bh2h = document.getElementById('btnH2H'); if(bh2h) bh2h.onclick = renderH2H;
@@ -695,7 +762,8 @@ document.addEventListener('DOMContentLoaded', () => {
 """
 
 
-def render_page(model: dict, meta: dict | None = None) -> str:
+def render_page(model: dict, meta: dict | None = None,
+                history: dict | None = None) -> str:
     meta = meta or {}
     data_json = json.dumps(model, ensure_ascii=False, separators=(",", ":"))
     # guard against breaking out of the <script> block
@@ -706,9 +774,12 @@ def render_page(model: dict, meta: dict | None = None) -> str:
     narrative = report.get("narrative_zh") or ""
 
     def kpi(label, value, sub="", cls=""):
-        return (f'<div class="kpi"><div class="k">{esc(label)}</div>'
-                f'<div class="v num {cls}">{esc(value)}</div>'
-                f'<div class="s">{esc(sub)}</div></div>')
+        vcls = {"pos": "text-green", "neg": "text-red"}.get(cls, "")
+        return (f'<div class="col-sm-6 col-lg-3"><div class="card"><div class="card-body">'
+                f'<div class="text-secondary text-uppercase" style="font-size:11px;letter-spacing:.06em">{esc(label)}</div>'
+                f'<div class="h1 mb-1 {vcls}">{esc(value)}</div>'
+                f'<div class="text-secondary" style="font-size:11.5px">{esc(sub)}</div>'
+                f'</div></div></div>')
 
     # KPIs are derived from post_race_report.py's summary, which uses fixed
     # keys (smart_money / false_favorites / side_leaderboard). Deriving here
@@ -726,61 +797,88 @@ def render_page(model: dict, meta: dict | None = None) -> str:
     sr = sm.get("strike_rate_pct")
     sr_txt = f"{sr:.0f}% 命中" if isinstance(sr, (int, float)) else "未有揀選"
 
-    kpi_html = ('<div class="kpis">'
+    kpi_html = ('<div class="row row-cards">'
                 + kpi("聰明錢 ROI", roi_txt,
                       f"{sm.get('wins', 0)}/{sm.get('bets', 0)} 注 · {sr_txt}", roi_cls)
                 + kpi("大熱倒灶", str(ff.get("count", 0)), "低於 2.8 倍熱門落敗")
                 + kpi("冷門起飛", str(sw.get("count", 0)), "回飛 25% 仍勝出")
                 + kpi("已結算賽事", f"{settled_n}/{total_n}", "當日全部場次")
                 + '</div>')
+    # Empty state: don't leave the report tab as bare 0/0 and "—" when
+    # nothing has settled yet — say when the next update lands.
+    empty_note = ""
+    if not settled_n and total_n:
+        empty_note = ('<div class="alert alert-info" role="alert">'
+                      '今日賽事未開始，下次更新 12:00（香港時間）。'
+                      '賽後報告會喺場次結算後自動生成。</div>')
 
+    # fetch-meta's generated_at_hkt already ends with "（香港時間）" — strip
+    # it once here so the footer doesn't print the suffix twice.
     gen = meta.get("generated_at_hkt") or datetime.now(HKT).strftime("%Y-%m-%d %H:%M")
+    gen = re.sub(r"（香港時間）\s*$", "", str(gen))
     n_matches = len(model.get("matches") or [])
     n_movers = len(model.get("movers") or [])
+    n_hdc = sum(1 for m in (model.get("matches") or []) if m.get("hdc_line") != "—")
+    n_os = sum(1 for m in (model.get("matches") or [])
+               if (m.get("lbl_home") or {}).get("label"))
+    cov_pct = round(100.0 * n_os / n_matches) if n_matches else 0
     leagues = sorted({m["league"] for m in (model.get("matches") or [])})
 
-    lg_opts = "".join(f'<option value="{esc(x)}">{esc(x)}</option>' for x in leagues)
+    lg_opts = ('<option value="__all">全部聯賽</option>' +
+               "".join(f'<option value="{esc(x)}">{esc(x)}</option>' for x in leagues))
+    days14_html = build_history_days(model, history)
+
+    tabler_head = (f"<style>\n{_TABLER_CSS}\n</style>" if _TABLER_CSS else
+                   f'<link rel="stylesheet" href="{TABLER_CDN}">')
 
     return f"""<!DOCTYPE html>
 <html lang="zh-HK">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>⚽ 賽馬雷達 · 足智彩盤口情報</title>
-<meta name="description" content="香港馬會足智彩與外圍亞洲盤即時賠率對比、異動雷達、賽後報告與策略回測。">
-<meta name="theme-color" content="#0B0F19">
+<title>馬會足智彩高低水對比（14 日測試）</title>
+<meta name="description" content="香港馬會足智彩與外圍亞洲盤即時賠率對比、異動雷達、賽後報告、14 日檢視與策略回測。">
+<meta name="theme-color" content="#f8fafc">
 <meta name="robots" content="noindex,nofollow">
-<style>{CSS}</style>
+{tabler_head}
+<style>{LIGHT_CSS}</style>
 </head>
 <body>
 
 <div class="top">
   <div class="top-row">
-    <div class="brand">⚽ 賽馬<span>雷達</span></div>
+    <div class="brand">⚽ 馬會足智彩高低水對比<span class="sub">14 日測試 · 2026-11-30 至 2026-12-14</span></div>
     <div class="spacer"></div>
     <span class="pill"><span class="dot"></span>即時</span>
-    <select id="meetingSel" title="聯賽篩選">{lg_opts}</select>
+    <select id="meetingSel" class="form-select" title="聯賽篩選">{lg_opts}</select>
   </div>
-  <div class="tabs">
-    <button class="tab on" data-t="live">即時賠率</button>
-    <button class="tab" data-t="radar">異動雷達</button>
-    <button class="tab" data-t="report">賽後報告</button>
-    <button class="tab" data-t="hist">歷史與回測</button>
-    <button class="tab" data-t="h2h">讓球盤對比</button>
-  </div>
+  <nav class="nav nav-tabs">
+    <button class="nav-link active" data-t="live">即時賠率</button>
+    <button class="nav-link" data-t="radar">異動雷達</button>
+    <button class="nav-link" data-t="report">賽後報告</button>
+    <button class="nav-link" data-t="h2h">讓球盤對比</button>
+    <button class="nav-link" data-t="days14">14 日檢視</button>
+    <button class="nav-link" data-t="hist">歷史與回測</button>
+  </nav>
 </div>
 
 <div class="wrap">
 
+  <div class="card mt-3"><div class="card-body py-2 stats">
+    共 <strong>{n_matches}</strong> 場 · <strong>{n_hdc}</strong> 場有讓球主盤 ·
+    <strong>{n_os}</strong> 場有外圍比較（覆蓋率 <strong>{cov_pct}%</strong>）·
+    <strong>{n_movers}</strong> 個賠率異動 · 更新 <strong>{esc(gen)}（香港時間）</strong>
+  </div></div>
+
   <div class="panel on" id="p-live">
     <div class="pills" id="pills"></div>
-    <div class="row" style="margin-top:8px"><button class="btn" id="btnHighWater" aria-pressed="false">⚽ 只看高水</button></div>
+    <div class="frow" style="margin-top:8px"><button class="btn" id="btnHighWater" aria-pressed="false">⚽ 只看高水</button></div>
     <div id="matches"></div>
     <div id="chartbox"></div>
   </div>
 
   <div class="panel" id="p-radar">
-    <div class="row" style="margin-bottom:11px">
+    <div class="frow" style="margin-bottom:11px">
       <button class="btn on" data-mf="all">全部異動</button>
       <button class="btn" data-mf="drop20">跌幅 &gt;20%</button>
       <button class="btn" data-mf="short">獨贏 &lt;5倍</button>
@@ -791,58 +889,62 @@ def render_page(model: dict, meta: dict | None = None) -> str:
 
   <div class="panel" id="p-report">
     {kpi_html}
-    <div class="narr">{esc(narrative) if narrative else "尚未有賽後報告。當日賽事全部結算後會自動生成。"}</div>
+    {empty_note}
+    <div class="card mt-3"><div class="card-body"><div class="narr">{esc(narrative) if narrative else "尚未有賽後報告。當日賽事全部結算後會自動生成。"}</div></div></div>
     <div class="hint" style="margin-top:9px">報告由 post_race_report.py 產生，資料來源為馬會官方賽果。</div>
   </div>
 
-  <div class="panel" id="p-hist">
   <div class="panel" id="p-h2h">
-    <div class="row" style="margin-top:11px">
-      <button class="btn on" data-h2h="all">全部異動</button>
-      <button class="btn" data-h2h="drop20">跌幅 >20%</button>
-      <button class="btn" data-h2h="short">獨贏 <5倍</button>
-      <button class="btn" data-h2h="watch">心水馬</button>
-    </div>
-    <div class="row" style="margin-top:11px">
-      <input type="text" id="qH2HHome" placeholder="主隊/主馬名">
-      <input type="text" id="qH2HAway" placeholder="客隊/客馬名">
-      <input type="text" id="qH2HDrop" placeholder="最小跌幅 %" style="max-width:120px">
+    <div class="frow" style="margin-top:11px">
+      <input type="text" id="qH2HHome" class="form-control" placeholder="主隊名">
+      <input type="text" id="qH2HAway" class="form-control" placeholder="客隊名">
+      <input type="text" id="qH2HDrop" class="form-control" placeholder="最小跌幅 %" style="max-width:120px">
       <button class="btn" id="btnH2H">查詢對比</button>
     </div>
-    <div class="row" style="margin-top:11px">
+    <div class="frow" style="margin-top:11px">
       <div id="h2hMatches"></div>
     </div>
     <div class="hint" style="margin-top:9px">
       顯示每隊的官方亞洲盤（HKJC）與海外盤（Tipsme/Pinnacle）的讓球線，以及高水/低水/近水標籤。
     </div>
   </div>
+
+  <div class="panel" id="p-days14">
+    {days14_html}
+  </div>
+
+  <div class="panel" id="p-hist">
     <div class="card">
+      <div class="card-body">
       <div class="mhead"><span class="teams">歷史搜尋</span></div>
-      <div class="row">
-        <input id="qHorse" placeholder="球隊 / 馬名（部分符合）">
-        <input id="qJockey" placeholder="主/客 HOME / AWAY">
-        <input id="qDrop" placeholder="最小跌幅 %" style="max-width:120px">
+      <div class="frow">
+        <input id="qHorse" class="form-control" placeholder="球隊 / 馬名（部分符合）">
+        <input id="qJockey" class="form-control" placeholder="主/客 HOME / AWAY">
+        <input id="qDrop" class="form-control" placeholder="最小跌幅 %" style="max-width:120px">
       </div>
-      <div class="row"><button class="btn" id="btnHist">查詢 D1</button></div>
+      <div class="frow"><button class="btn" id="btnHist">查詢</button></div>
       <div class="hint">搜尋歷史 runners、賠率異動、名次與平注 ROI。</div>
       <div class="out" id="histOut">未查詢。</div>
+      </div>
     </div>
 
-    <div class="card">
+    <div class="card mt-3">
+      <div class="card-body">
       <div class="mhead"><span class="teams">策略回測</span></div>
-      <div class="row">
-        <input id="bDrop" placeholder="最小跌幅 %" value="25" style="max-width:140px">
-        <input id="bMax" placeholder="最高賠率" value="10" style="max-width:140px">
+      <div class="frow">
+        <input id="bDrop" class="form-control" placeholder="最小跌幅 %" value="25" style="max-width:140px">
+        <input id="bMax" class="form-control" placeholder="最高賠率" value="10" style="max-width:140px">
       </div>
-      <div class="row"><button class="btn" id="btnBt">執行回測</button></div>
+      <div class="frow"><button class="btn" id="btnBt">執行回測</button></div>
       <div class="hint">平注 $100：追蹤由開盤至收市跌幅達門檻的球隊。</div>
       <div class="out" id="btOut">未執行。</div>
+      </div>
     </div>
   </div>
 
   <div class="foot">
-    共 {n_matches} 場 · {n_movers} 個賠率異動 · 更新 {esc(gen)}（香港時間）<br>
-    資料來源：馬會 GraphQL 公開盤口、Tipsme 公開頁。只作盤口分析，並非投注建議。
+    資料來源：馬會 GraphQL 公開盤口、Tipsme 公開頁。只作盤口分析，並非投注建議。<br>
+    此頁為 14 日測試用每日對比快照，測試期至 2026 年 12 月 14 日。
   </div>
 </div>
 

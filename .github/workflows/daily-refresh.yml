@@ -1,0 +1,57 @@
+# Daily refresh — hkjc-odds-14day
+#
+# Fetches the latest HKJC + Tipsme odds, rebuilds the post-race report and
+# the public page, and commits the result back to main. Runs once a day at
+# 12:00 HKT (04:00 UTC); can also be triggered by hand from the Actions tab.
+#
+# No secrets are needed for the static page: without WORKER_BASE_URL /
+# WORKER_INGEST_SECRET, run_daily.py prints "D1 SKIP" and writes local JSON
+# only, which is exactly what the page renders from. To also sync the live
+# Worker KV (so /api/history and /api/backtest see fresh data), add those
+# two repository secrets — the scripts already honour them.
+name: Daily refresh
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch odds + results
+        env:
+          WORKER_BASE_URL: ${{ secrets.WORKER_BASE_URL }}
+          WORKER_INGEST_SECRET: ${{ secrets.WORKER_INGEST_SECRET }}
+        run: python3 run_daily.py --repo-root .
+
+      - name: Post-race report
+        run: python3 post_race_report.py
+
+      - name: Generate site
+        env:
+          ODDS_ROOT: ${{ github.workspace }}
+        run: python3 generate_site.py
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Daily refresh $(date -u +%Y-%m-%d\ %H:%M) UTC"
+          git push
