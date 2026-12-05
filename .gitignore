@@ -10,3 +10,8 @@ node_modules/
 _preview.html
 personal/data/private/
 personal/data/snapshot.json
+personal/data/polymarket.json
+personal/data/news.json
+personal/data/kv-bundle/
+personal/data/football-refresh-status.json
+wrangler.personal.local.toml

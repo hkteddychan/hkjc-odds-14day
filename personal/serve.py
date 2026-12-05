@@ -275,6 +275,7 @@ class App:
             "news_fetched_at": self.snapshot["news"].get("fetched_at_hkt"),
             "limits": self.snapshot.get("limits") or [],
             "schedule": self.snapshot.get("schedule") or {},
+            "personal_generated_at": self.snapshot.get("generated_at_hkt"),
             "usage": {
                 "note": "沒有使用付費 API。這個數字只計本進程已登入的 API 請求。",
                 "api_requests": self.requests,

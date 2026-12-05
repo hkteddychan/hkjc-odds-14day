@@ -1,9 +1,17 @@
-# Local preview only. Do not deploy.
-# The live worker remains wrangler.toml -> src/worker_kv.js.
+# Personal desk only. Never deploy this over the live worker.
+# Live site stays wrangler.toml -> src/worker_kv.js, name hkjc-odds-14day.
+# The KV id is injected at deploy time from PERSONAL_KV_NAMESPACE_ID.
+# Do not commit a real namespace id here.
 name = "hkjc-personal-preview"
 main = "src/personal_worker.js"
 compatibility_date = "2026-11-30"
+workers_dev = true
 
 [assets]
 directory = "./personal/static"
 binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[kv_namespaces]]
+binding = "DESK_KV"
+id = "REPLACE_WITH_PERSONAL_KV_NAMESPACE_ID"

@@ -1,4 +1,4 @@
-"""python3 -m personal build|serve|telegram-preview"""
+"""python3 -m personal build|serve|publish|deploy|telegram-preview"""
 from __future__ import annotations
 
 import sys
@@ -16,6 +16,16 @@ def main(argv: list[str] | None = None) -> None:
         from personal.serve import main as serve_main
         serve_main()
         return
+    if command == "publish":
+        from personal.publish import main as publish_main
+        publish_main(rest)
+        return
+    if command == "deploy":
+        from personal.deploy_check import deploy
+        raise SystemExit(deploy())
+    if command == "secret":
+        from personal.deploy_check import put_password_secret
+        raise SystemExit(put_password_secret())
     if command == "telegram-preview":
         from personal.build import repo_root
         from personal.catalogue import build_snapshot
@@ -24,7 +34,10 @@ def main(argv: list[str] | None = None) -> None:
         print(render(snapshot))
         print("\n（只印出待發稿，沒有發送。）")
         return
-    print("用法：python3 -m personal build [--network] | serve | telegram-preview", file=sys.stderr)
+    print(
+        "用法：python3 -m personal build [--network] | serve | publish [--dry-run] | deploy | secret | telegram-preview",
+        file=sys.stderr,
+    )
     raise SystemExit(2)
 
 

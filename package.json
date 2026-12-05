@@ -8,7 +8,9 @@
     "dev:personal": "python3 -m personal serve",
     "d1:schema": "wrangler d1 execute hkjc-odds-db --local --file=schema.sql",
     "d1:schema:remote": "wrangler d1 execute hkjc-odds-db --remote --file=schema.sql",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "deploy:personal": "python3 -m personal deploy",
+    "secret:personal": "python3 -m personal secret"
   },
   "repository": {
     "type": "git",

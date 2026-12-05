@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import subprocess
 import tempfile
 import threading
 import unittest
@@ -321,6 +322,110 @@ class ApiTests(unittest.TestCase):
             send("preview")
         preview = render(self.snapshot)
         self.assertIn("不會發送", preview)
+
+
+class HostingTests(unittest.TestCase):
+    def test_live_worker_and_pages_inputs_stay(self):
+        live = (ROOT / "wrangler.toml").read_text(encoding="utf-8")
+        daily = (ROOT / ".github/workflows/daily-refresh.yml").read_text(encoding="utf-8")
+        package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+        self.assertIn('name = "hkjc-odds-14day"', live)
+        self.assertIn('main = "src/worker_kv.js"', live)
+        self.assertIn('id = "a6b69a5151e64bf48f21265c6e5110b9"', live)
+        self.assertNotIn("personal_worker", live)
+        self.assertIn('cron: "0 4 * * *"', daily)
+        self.assertIn("python3 run_daily.py --repo-root .", daily)
+        self.assertIn("git push", daily)
+        self.assertNotIn("personal publish", daily)
+        self.assertNotIn("DESK_KV", daily)
+        self.assertEqual(package["scripts"]["deploy"], "wrangler deploy")
+        self.assertIn("personal deploy", package["scripts"]["deploy:personal"])
+
+    def test_personal_workflow_cannot_push_or_deploy_live(self):
+        text = (ROOT / ".github/workflows/personal-refresh.yml").read_text(encoding="utf-8")
+        self.assertIn("workflow_dispatch", text)
+        self.assertIn('cron: "17,47 * * * *"', text)
+        self.assertIn("contents: read", text)
+        self.assertIn("python3 -m personal publish --network --merge-kv-history", text)
+        self.assertIn('WORKER_INGEST_SECRET: ""', text)
+        self.assertNotIn("git push", text)
+        self.assertNotIn("wrangler deploy", text)
+        self.assertNotIn("git commit", text)
+
+    def test_personal_config_rejects_live_namespace(self):
+        from personal.deploy_check import problems, render_config
+        from personal.publish import KvClient, documents_from_snapshot, merge_history, scrub
+
+        personal = (ROOT / "wrangler.personal.toml").read_text(encoding="utf-8")
+        live = (ROOT / "wrangler.toml").read_text(encoding="utf-8")
+        self.assertEqual(problems(personal, live), [])
+        self.assertIn("hkjc-personal-preview", personal)
+        self.assertIn("REPLACE_WITH_PERSONAL_KV_NAMESPACE_ID", personal)
+        live_id = "a6b69a5151e64bf48f21265c6e5110b9"
+        with self.assertRaises(RuntimeError):
+            render_config(personal, live_id, live)
+        rendered = render_config(personal, "c" * 32, live)
+        self.assertIn("c" * 32, rendered)
+        self.assertNotIn(live_id, rendered)
+        self.assertIn('name = "hkjc-personal-preview"', rendered)
+        with self.assertRaises(RuntimeError):
+            KvClient("account", live_id, "x", {live_id})
+        client = KvClient("account", "c" * 32, "x", {live_id})
+        with self.assertRaises(RuntimeError):
+            client.put_bulk({"private:watchlist": "{}"})
+        self.assertIn("[id]", scrub(f"namespace {live_id}"))
+        merged = merge_history(
+            [{"race_id": "A", "horse_no": 1, "captured_at": "2026-12-05 10:00:00（香港時間）"}],
+            [
+                {"race_id": "A", "horse_no": 1, "captured_at": "2026-12-05 10:00:00（香港時間）"},
+                {"race_id": "A", "horse_no": 1, "captured_at": "2026-12-05 09:00:00（香港時間）"},
+            ],
+        )
+        self.assertEqual(len(merged), 2)
+        self.assertEqual(merged[0]["captured_at"].startswith("2026-12-05 09"), True)
+        capped = merge_history(
+            [{"race_id": str(i), "horse_no": 1, "captured_at": f"2026-12-05 10:{i:02d}:00"} for i in range(3)],
+            [],
+            cap=2,
+        )
+        self.assertEqual(len(capped), 2)
+        docs = documents_from_snapshot({
+            "generated_at_hkt": "2026-12-05 18:00:00（香港時間）",
+            "football": {"matches": [], "changes": [], "alerts": [], "day_reports": {}, "meta": {}},
+            "polymarket": {"markets": [{
+                "id": "m1", "question": "香港氣溫", "bucket": "hk_non_sport",
+                "relevance": "title", "closed": False, "volume": 10, "outcomes": [],
+            }], "stats": {}},
+            "news": {"items": [], "sources": []},
+            "backtest": {},
+            "limits": [],
+            "schedule": {},
+        })
+        self.assertTrue(all(key.startswith("desk:") for key in docs))
+        meta = json.loads(docs["desk:meta"])
+        self.assertIn("不會發送", meta["telegram_text"])
+        home = json.loads(docs["desk:market-home"])
+        self.assertEqual(home["markets"][0]["question"], "香港氣溫")
+        self.assertNotIn("report_text", json.dumps(home))
+        self.assertLessEqual(len(docs), 24)
+        self.assertTrue(any(key.startswith("desk:football:") for key in docs))
+        self.assertNotIn("private:", json.dumps(list(docs)))
+
+    def test_worker_script_rejects_send_and_memory_sessions(self):
+        source = (ROOT / "src" / "personal_worker.js").read_text(encoding="utf-8")
+        self.assertNotIn("new Map", source)
+        self.assertNotIn("api.telegram.org", source)
+        self.assertNotIn("ODDS_KV", source)
+        self.assertIn("SameSite=Lax", source)
+        self.assertIn("HttpOnly", source)
+        self.assertIn("Secure", source)
+        proc = subprocess.run(
+            ["node", "--test", "tests/personal_worker.test.mjs"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + "\n" + proc.stderr)
 
 
 if __name__ == "__main__":

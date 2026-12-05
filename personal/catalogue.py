@@ -332,7 +332,8 @@ def _limits(football: dict, poly: dict, news: dict) -> list[dict]:
             "title": "不是逐口改水",
             "detail": (
                 "官方 updateAt 往往停在某一刻。這裡的改水時間是兩次輪詢之間價格不同的時間，"
-                "不是馬會內部逐口時鐘。要追每一次改水，需要核准後再提高輪詢頻率。"
+                "不是馬會內部逐口時鐘。個人站自動更新約每 30 分鐘一輪，GitHub 排程可能延遲，"
+                "仍然不是逐口。"
             ),
         },
         {
@@ -357,8 +358,12 @@ def _limits(football: dict, poly: dict, news: dict) -> list[dict]:
         },
         {
             "id": "deploy",
-            "title": "未公開上線",
-            "detail": "公開 GitHub Pages 與現有 Worker 維持原狀。這個分析站要在本機設定密碼後先用。",
+            "title": "個人站與公開頁分開",
+            "detail": (
+                "公開 GitHub Pages 與名為 hkjc-odds-14day 的 live worker 維持原狀。"
+                "個人分析走另一個 worker，密碼只放在 Cloudflare secret PERSONAL_SITE_PASSWORD。"
+                "分析資料在個人 KV，未登入讀不到。這個分支不合入 main，避免 Pages 把快照公開。"
+            ),
         },
     ]
 
@@ -391,7 +396,7 @@ def build_snapshot(root: Path) -> dict[str, Any]:
         "limits": _limits(football, poly, news),
         "schedule": {
             "enabled": False,
-            "cadence": "未啟用。核准後可以每 15 分鐘輪詢公開 GraphQL 同 Tipsme 頁，用來偵測改水。",
+            "cadence": "本機這次啟動不會自己輪詢。獨立 GitHub Action 約每 30 分鐘把公開來源寫入個人 KV，不是逐口。",
             "existing_public_job": "每日公開頁 workflow 未改，亦未接上這個個人站。",
             "telegram": "只組稿，不發送。",
         },

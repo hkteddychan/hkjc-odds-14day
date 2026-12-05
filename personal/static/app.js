@@ -243,7 +243,7 @@ function detailHtml(payload) {
     ${moveRows ? `<ul>${moveRows}</ul>` : "<p>兩次輪詢之間未見改水。</p>"}
     <form id="stake-form" class="stack">
       <p class="subhead">注碼紀錄</p>
-      <p class="fine">只寫低喺呢部機。不會向任何莊家落注。</p>
+      <p class="fine">只寫入這個已登入的個人站。不會向任何莊家落注。</p>
       <label>選擇<input name="selection" required placeholder="例如：主隊讓球"></label>
       <label>注碼<input name="units" type="number" min="1" step="1" required></label>
       <label>賠率（可留空）<input name="odds" type="number" step="0.01"></label>
@@ -294,7 +294,7 @@ function watchHtml() {
       <select data-stake="${esc(row.id)}">${["未結算", "贏", "輸", "走水", "半贏", "半輸"].map((result) => `<option ${result === row.result ? "selected" : ""}>${esc(result)}</option>`).join("")}</select>
       <button type="button" data-del-stake="${esc(row.id)}">刪除</button></article>`
   )).join("");
-  return `<h2>觀察同紀錄</h2><p class="fine">觀察名單同注碼都只係本機私有檔。紀錄不等於落注。</p>
+  return `<h2>觀察同紀錄</h2><p class="fine">觀察名單同注碼只存在這個已登入的個人站。紀錄不等於落注。</p>
     <div class="list">${items || "<p>未有觀察。</p>"}</div>
     <h2>注碼紀錄</h2><div class="list">${stakes || "<p>未有紀錄。</p>"}</div>`;
 }
@@ -344,7 +344,7 @@ function newsHtml() {
 
 function askHtml() {
   const examples = ["而家有邊幾場高水？", "聽日英超", "盤種仲有幾多未解析？", "回測得幾多場？", "香港預測市場"];
-  return `<h2>問盤</h2><p class="fine">用本地快照做規則整理，不會呼叫收費模型。</p>
+  return `<h2>問盤</h2><p class="fine">用已同步的快照做規則整理，不會呼叫收費模型。</p>
     <div class="filters">${examples.map((text) => `<button type="button" class="chip" data-ask="${esc(text)}">${esc(text)}</button>`).join("")}</div>
     <form id="ask-form"><textarea id="question">${esc(state.ask)}</textarea><button type="submit">問</button></form>
     ${state.answer ? `<pre class="report">${esc(state.answer)}</pre>` : ""}`;
@@ -359,11 +359,11 @@ function sourcesHtml() {
   )).join("");
   const news = (src.news || []).map((row) => `<li>${esc(row.name)}：${row.ok ? "通" : "失敗 " + (row.error || "")} · ${esc(row.via || "")}</li>`).join("");
   return `<h2>來源同限制</h2>
-    <p>伺服器 ${esc(src.server_now_hkt)} · 快照 ${esc(src.as_of || "—")}</p>
+    <p>伺服器 ${esc(src.server_now_hkt)} · 賠率快照 ${esc(src.as_of || "—")} · 個人站同步 ${esc(src.personal_generated_at || "—")}</p>
     <div class="kpis">
       <div class="kpi"><span>場次</span><strong>${esc((src.hkjc || {}).matches)}</strong></div>
       <div class="kpi"><span>輪詢次數</span><strong>${esc((src.hkjc || {}).sweeps)}</strong></div>
-      <div class="kpi"><span>已登入請求</span><strong>${esc((src.usage || {}).api_requests)}</strong></div>
+      ${(src.usage || {}).api_requests == null ? "" : `<div class="kpi"><span>已登入請求</span><strong>${esc(src.usage.api_requests)}</strong></div>`}
     </div>
     <p class="fine">${esc((src.usage || {}).note || "")}</p>
     <p class="subhead">盤種覆蓋（前 12）</p><div>${pools}</div>
