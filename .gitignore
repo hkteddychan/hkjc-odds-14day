@@ -8,3 +8,5 @@ node_modules/
 .dev.vars
 .dev.vars.*
 _preview.html
+personal/data/private/
+personal/data/snapshot.json

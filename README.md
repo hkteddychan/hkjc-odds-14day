@@ -6,6 +6,12 @@
 
 資料來源為公開路徑：馬會 GraphQL（`https://info.cld.hkjc.com/graphql/base/`）及 [Tipsme](https://tipsme.hk/) 公開頁。
 
+## 個人分析站（第一期，未上線）
+
+足球同 Polymarket 的個人分析頁在 `personal/`，要在本機設定 `PERSONAL_SITE_PASSWORD` 之後先用 `python3 -m personal serve`（預設只聽 `127.0.0.1`）。未登入拿不到賠率或報告。Telegram 只組稿，不會發送。
+
+公開 GitHub Pages 同現有 Worker（`wrangler.toml` → `src/worker_kv.js`）維持原狀。`wrangler.personal.toml` 只係本機預覽草稿，不要部署。範圍、限制同啟動方法見 `docs/phase1.md`。
+
 ## 架構
 
 ```

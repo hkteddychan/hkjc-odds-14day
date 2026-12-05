@@ -1,0 +1,9 @@
+# Local preview only. Do not deploy.
+# The live worker remains wrangler.toml -> src/worker_kv.js.
+name = "hkjc-personal-preview"
+main = "src/personal_worker.js"
+compatibility_date = "2026-11-30"
+
+[assets]
+directory = "./personal/static"
+binding = "ASSETS"
