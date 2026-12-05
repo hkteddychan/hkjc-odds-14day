@@ -1,0 +1,63 @@
+# Personal desk refresh. This workflow is separate from daily-refresh.yml.
+# It checks out the repo, reads public odds / Polymarket / RSS, and writes
+# the personal KV only. It does not commit, does not push, and does not
+# deploy the live worker.
+name: Personal desk refresh
+
+on:
+  schedule:
+    # Every 30 minutes. GitHub may start the run later. This is not tick-by-tick.
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: personal-desk-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Refresh football odds without the live worker
+        env:
+          WORKER_INGEST_URL: ""
+          WORKER_INGEST_SECRET: ""
+          WORKER_BASE_URL: ""
+          CLOUDFLARE_API_TOKEN: ""
+          CLOUDFLARE_ACCOUNT_ID: ""
+          CLOUDFLARE_D1_DATABASE_ID: ""
+        run: |
+          set +e
+          mkdir -p personal/data
+          git clone --depth 1 https://github.com/sososo829/hkjc-football-scraper "$RUNNER_TEMP/hkjc-football-scraper"
+          if [ $? -ne 0 ]; then
+            printf '%s\n' '{"ok":false,"error":"scraper_clone"}' > personal/data/football-refresh-status.json
+            exit 0
+          fi
+          sudo mkdir -p /opt/data
+          sudo ln -sfn "$RUNNER_TEMP/hkjc-football-scraper" /opt/data/hkjc-football-scraper
+          python3 run_daily.py --repo-root "$GITHUB_WORKSPACE"
+          status=$?
+          if [ "$status" -ne 0 ]; then
+            printf '%s\n' '{"ok":false,"error":"run_daily"}' > personal/data/football-refresh-status.json
+          else
+            printf '%s\n' '{"ok":true}' > personal/data/football-refresh-status.json
+          fi
+          exit 0
+
+      - name: Publish the personal snapshot to the personal KV only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PERSONAL_KV_NAMESPACE_ID: ${{ secrets.PERSONAL_KV_NAMESPACE_ID }}
+        run: python3 -m personal publish --network --merge-kv-history
