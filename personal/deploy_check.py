@@ -1,7 +1,10 @@
 """Guard the personal worker deploy so it cannot target the live worker.
 
 The namespace id is read from PERSONAL_KV_NAMESPACE_ID at deploy time and
-written only to a temporary config. It is not stored in the repo.
+written only to gitignored wrangler.personal.local.toml in the repo root.
+Wrangler resolves main and the assets directory relative to the config file,
+so a config under /tmp cannot see src/personal_worker.js. The local file is
+not committed.
 """
 from __future__ import annotations
 
@@ -9,7 +12,6 @@ import os
 import re
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 from personal.build import repo_root
@@ -17,6 +19,7 @@ from personal.publish import LIVE_WORKER_NAME, live_kv_ids, scrub
 
 PLACEHOLDER = "REPLACE_WITH_PERSONAL_KV_NAMESPACE_ID"
 HEX32 = re.compile(r"^[0-9a-fA-F]{32}$")
+LOCAL_CONFIG = "wrangler.personal.local.toml"
 
 
 def _assignment(text: str, key: str) -> str | None:
@@ -64,6 +67,22 @@ def render_config(personal_text: str, namespace_id: str, live_text: str) -> str:
     return personal_text.replace(PLACEHOLDER, namespace_id)
 
 
+def local_config_path(root: Path) -> Path:
+    """Config must sit in the repo root so ./src and ./personal/static resolve."""
+    path = (Path(root) / LOCAL_CONFIG).resolve()
+    if path.name != LOCAL_CONFIG or path.parent != Path(root).resolve():
+        raise RuntimeError("個人設定必須放在 repo 根目錄的 wrangler.personal.local.toml。")
+    return path
+
+
+def write_local_config(root: Path, rendered: str) -> Path:
+    path = local_config_path(root)
+    if not (path.parent / "src" / "personal_worker.js").is_file():
+        raise RuntimeError("repo 根目錄搵唔到 src/personal_worker.js，停止寫入設定。")
+    path.write_text(rendered, encoding="utf-8")
+    return path
+
+
 def _rendered_config() -> tuple[Path, Path]:
     root = repo_root()
     personal_text = (root / "wrangler.personal.toml").read_text(encoding="utf-8")
@@ -74,43 +93,34 @@ def _rendered_config() -> tuple[Path, Path]:
     rendered = render_config(personal_text, namespace, live_text)
     if _assignment(rendered, "PERSONAL_SITE_PASSWORD"):
         raise RuntimeError("拒絕：密碼不可以寫在 wrangler 設定。請用 python3 -m personal secret。")
-    handle = tempfile.NamedTemporaryFile("w", suffix=".toml", delete=False, encoding="utf-8")
-    handle.write(rendered)
-    handle.close()
-    return root, Path(handle.name)
+    return root, write_local_config(root, rendered)
 
 
 def deploy(argv: list[str] | None = None) -> int:
     del argv
     try:
-        root, temp_path = _rendered_config()
+        root, config_path = _rendered_config()
     except RuntimeError as exc:
         print(scrub(str(exc)), file=sys.stderr)
         return 2
-    try:
-        command = ["npx", "wrangler", "deploy", "--config", str(temp_path)]
-        # Inherit the terminal. Wrangler may print the namespace id; do not paste that log.
-        return subprocess.run(command, cwd=root).returncode
-    finally:
-        temp_path.unlink(missing_ok=True)
+    command = ["npx", "wrangler", "deploy", "--config", str(config_path)]
+    # Inherit the terminal. Wrangler may print the namespace id; do not paste that log.
+    return subprocess.run(command, cwd=root).returncode
 
 
 def put_password_secret() -> int:
     """Prompt for PERSONAL_SITE_PASSWORD against the personal worker only."""
     try:
-        root, temp_path = _rendered_config()
+        root, config_path = _rendered_config()
     except RuntimeError as exc:
         print(scrub(str(exc)), file=sys.stderr)
         return 2
-    try:
-        command = [
-            "npx", "wrangler", "secret", "put", "PERSONAL_SITE_PASSWORD",
-            "--config", str(temp_path),
-        ]
-        # Inherit the terminal so wrangler can prompt. Do not pass the password on argv.
-        return subprocess.run(command, cwd=root).returncode
-    finally:
-        temp_path.unlink(missing_ok=True)
+    command = [
+        "npx", "wrangler", "secret", "put", "PERSONAL_SITE_PASSWORD",
+        "--config", str(config_path),
+    ]
+    # Inherit the terminal so wrangler can prompt. Do not pass the password on argv.
+    return subprocess.run(command, cwd=root).returncode
 
 
 if __name__ == "__main__":

@@ -411,6 +411,25 @@ class HostingTests(unittest.TestCase):
         self.assertTrue(any(key.startswith("desk:football:") for key in docs))
         self.assertNotIn("private:", json.dumps(list(docs)))
 
+    def test_deploy_config_is_repo_root_not_tmp(self):
+        from personal.deploy_check import local_config_path, write_local_config
+
+        path = local_config_path(ROOT)
+        self.assertEqual(path.name, "wrangler.personal.local.toml")
+        self.assertEqual(path.parent, ROOT)
+        self.assertIn("wrangler.personal.local.toml", (ROOT / ".gitignore").read_text(encoding="utf-8"))
+        source = (ROOT / "personal" / "deploy_check.py").read_text(encoding="utf-8")
+        self.assertNotIn("NamedTemporaryFile", source)
+        self.assertIn('--config", str(config_path)', source)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "src").mkdir()
+            (root / "src" / "personal_worker.js").write_text("export default {}\n", encoding="utf-8")
+            written = write_local_config(root, 'name = "hkjc-personal-preview"\nmain = "src/personal_worker.js"\n')
+            self.assertEqual(written, root / "wrangler.personal.local.toml")
+            self.assertTrue((written.parent / "src" / "personal_worker.js").is_file())
+            self.assertNotEqual(written.parent, Path("/tmp"))
+
     def test_worker_script_rejects_send_and_memory_sessions(self):
         source = (ROOT / "src" / "personal_worker.js").read_text(encoding="utf-8")
         self.assertNotIn("new Map", source)

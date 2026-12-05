@@ -63,7 +63,8 @@ export PERSONAL_KV_NAMESPACE_ID='上面印出的 id'
 export CLOUDFLARE_ACCOUNT_ID='帳號 id'
 export CLOUDFLARE_API_TOKEN='只寫個人 KV 的 token；腳本會拒絕 live namespace id'
 
-# 3. 部署個人 worker。指令會把 id 寫入臨時設定再刪除
+# 3. 部署個人 worker。id 只寫入已 gitignore 的 wrangler.personal.local.toml（repo 根目錄）。
+#    設定若放在 /tmp，Wrangler 會搵唔到 src/personal_worker.js。不要 commit 這個檔。
 python3 -m personal deploy
 # 或者：npm run deploy:personal
 
