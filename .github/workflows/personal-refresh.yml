@@ -1,0 +1,76 @@
+# Personal desk refresh. This file has to live on the default branch:
+# GitHub runs scheduled workflows only from main, and
+# `gh workflow run personal-refresh.yml` 404s until this file is there.
+#
+# It does not publish GitHub Pages and does not deploy the live worker
+# (wrangler.toml → src/worker_kv.js, name hkjc-odds-14day).
+# daily-refresh.yml is a different workflow and is not modified.
+#
+# The desk code stays on cursor/personal-analysis-phase1-626d and must not
+# be merged: Pages publishes the main root. This job checks that ref out,
+# refreshes public odds, then runs:
+#   python3 -m personal publish --network --merge-kv-history
+# Snapshots are written only to the personal KV. Nothing is committed.
+name: Personal desk refresh
+
+on:
+  schedule:
+    # Every 30 minutes. GitHub may start the run later. This is not tick-by-tick.
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: personal-desk-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout the personal desk branch
+        uses: actions/checkout@v4
+        with:
+          ref: cursor/personal-analysis-phase1-626d
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Refresh football odds without the live worker
+        env:
+          WORKER_INGEST_URL: ""
+          WORKER_INGEST_SECRET: ""
+          WORKER_BASE_URL: ""
+          CLOUDFLARE_API_TOKEN: ""
+          CLOUDFLARE_ACCOUNT_ID: ""
+          CLOUDFLARE_D1_DATABASE_ID: ""
+        run: |
+          set +e
+          mkdir -p personal/data
+          git clone --depth 1 https://github.com/sososo829/hkjc-football-scraper "$RUNNER_TEMP/hkjc-football-scraper"
+          if [ $? -ne 0 ]; then
+            printf '%s\n' '{"ok":false,"error":"scraper_clone"}' > personal/data/football-refresh-status.json
+            exit 0
+          fi
+          sudo mkdir -p /opt/data
+          sudo ln -sfn "$RUNNER_TEMP/hkjc-football-scraper" /opt/data/hkjc-football-scraper
+          python3 run_daily.py --repo-root "$GITHUB_WORKSPACE"
+          status=$?
+          if [ "$status" -ne 0 ]; then
+            printf '%s\n' '{"ok":false,"error":"run_daily"}' > personal/data/football-refresh-status.json
+          else
+            printf '%s\n' '{"ok":true}' > personal/data/football-refresh-status.json
+          fi
+          exit 0
+
+      - name: Publish the personal snapshot to the personal KV only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PERSONAL_KV_NAMESPACE_ID: ${{ secrets.PERSONAL_KV_NAMESPACE_ID }}
+        run: python3 -m personal publish --network --merge-kv-history
