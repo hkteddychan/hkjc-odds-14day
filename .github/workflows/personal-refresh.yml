@@ -1,16 +1,7 @@
-# Personal desk refresh. This file has to live on the default branch:
-# GitHub runs scheduled workflows only from main, and
-# `gh workflow run personal-refresh.yml` 404s until this file is there.
-#
-# It does not publish GitHub Pages and does not deploy the live worker
-# (wrangler.toml → src/worker_kv.js, name hkjc-odds-14day).
-# daily-refresh.yml is a different workflow and is not modified.
-#
-# The desk code stays on cursor/personal-analysis-phase1-626d and must not
-# be merged: Pages publishes the main root. This job checks that ref out,
-# refreshes public odds, then runs:
-#   python3 -m personal publish --network --merge-kv-history
-# Snapshots are written only to the personal KV. Nothing is committed.
+# Personal desk refresh. This workflow is separate from daily-refresh.yml.
+# It checks out the repo, reads public odds / Polymarket / RSS, and writes
+# the personal KV only. It does not commit, does not push, and does not
+# deploy the live worker.
 name: Personal desk refresh
 
 on:
@@ -31,11 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - name: Checkout the personal desk branch
-        uses: actions/checkout@v4
-        with:
-          ref: cursor/personal-analysis-phase1-626d
-          persist-credentials: false
+      - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:

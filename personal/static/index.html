@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>盤口研習</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <a class="skip" href="#main">跳到內容</a>
+  <section id="login" class="gate">
+    <form id="login-form" class="gate-card">
+      <p class="mark" aria-hidden="true"></p>
+      <h1>盤口研習</h1>
+      <p class="lede">個人盤口分析。足球同預測市場分開睇，數字同文字報告放在一起。</p>
+      <label for="password">密碼</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit">進入</button>
+      <p id="login-error" class="error" role="alert"></p>
+      <p class="fine">只作盤口分析，不是投注建議，亦非香港賽馬會或 Polymarket 的官方網站。未登入不會拿出賠率。</p>
+    </form>
+  </section>
+  <div id="app" class="shell hidden">
+    <aside class="rail">
+      <div class="brand">
+        <p class="mark" aria-hidden="true"></p>
+        <div>
+          <strong>盤口研習</strong>
+          <span>個人分析</span>
+        </div>
+      </div>
+      <nav aria-label="主要">
+        <a href="#football" data-view="football">足球</a>
+        <a href="#markets" data-view="markets">預測市場</a>
+        <a href="#watch" data-view="watch">觀察同紀錄</a>
+        <a href="#reports" data-view="reports">報告</a>
+        <a href="#backtest" data-view="backtest">回測</a>
+        <a href="#news" data-view="news">新聞</a>
+        <a href="#ask" data-view="ask">問盤</a>
+        <a href="#sources" data-view="sources">來源</a>
+      </nav>
+      <p class="fine rail-note">時間一律香港時間。改水時間來自輪詢，不是逐口。</p>
+      <button id="logout" type="button">登出</button>
+    </aside>
+    <main id="main" tabindex="-1"></main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
