@@ -34,6 +34,16 @@ jobs:
         with:
           python-version: "3.12"
 
+      # run_daily.py imports `hkjc.queries` from /opt/data/hkjc-football-scraper
+      # (run_daily.py SCRAPER, hardcoded). Clone it first, mirroring
+      # personal-refresh.yml — without this step the job fails with
+      # ModuleNotFoundError: No module named 'hkjc' (see #10).
+      - name: Clone HKJC football scraper
+        run: |
+          git clone --depth 1 https://github.com/sososo829/hkjc-football-scraper "$RUNNER_TEMP/hkjc-football-scraper"
+          sudo mkdir -p /opt/data
+          sudo ln -sfn "$RUNNER_TEMP/hkjc-football-scraper" /opt/data/hkjc-football-scraper
+
       - name: Fetch odds + results
         env:
           WORKER_BASE_URL: ${{ secrets.WORKER_BASE_URL }}
