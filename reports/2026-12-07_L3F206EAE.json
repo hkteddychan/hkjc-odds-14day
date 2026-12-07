@@ -1,0 +1,116 @@
+{
+  "meeting_id": "2026-12-07_L3F206EAE",
+  "summary": {
+    "meeting_id": "2026-12-07_L3F206EAE",
+    "generated_at": "2026-12-07T22:20:08+08:00",
+    "matches": 1,
+    "settled_matches": 2,
+    "smart_money": {
+      "bets": 1,
+      "wins": 1,
+      "strike_rate_pct": 100.0,
+      "flat_stake": 100.0,
+      "staked": 109.0,
+      "returned": 109.0,
+      "pnl": 0.0,
+      "roi_pct": 0.0,
+      "picks": [
+        {
+          "race_id": "FB0235",
+          "match": "柏克塔哥 vs 泰拉克托",
+          "league": "亞冠精英盃",
+          "kickoff": "2026-12-07T21:45:00.000+08:00",
+          "side": "HOME",
+          "team": "柏克塔哥",
+          "open_odds": 2.09,
+          "close_odds": 1.09,
+          "drop_pct": 47.85,
+          "price_rank": 1,
+          "won": true,
+          "settled": true,
+          "score": "2-0",
+          "smart_money": true,
+          "smart_reason": "開賽前累積跌幅 47.9%",
+          "flat_pnl": 9.0,
+          "reason": "開賽前累積跌幅 47.9%"
+        }
+      ]
+    },
+    "false_favorites": {
+      "count": 0,
+      "picks": []
+    },
+    "stealth_winners": {
+      "count": 0,
+      "picks": []
+    },
+    "drifters": {
+      "count": 0,
+      "picks": []
+    },
+    "side_leaderboard": [
+      {
+        "side": "HOME",
+        "label": "主隊",
+        "bets": 1,
+        "wins": 1,
+        "smart_bets": 1,
+        "smart_wins": 1,
+        "conversion_pct": 100.0,
+        "win_rate_pct": 100.0
+      },
+      {
+        "side": "AWAY",
+        "label": "客隊",
+        "bets": 1,
+        "wins": 0,
+        "smart_bets": 0,
+        "smart_wins": 0,
+        "conversion_pct": null,
+        "win_rate_pct": 0.0
+      }
+    ],
+    "league_leaderboard": [
+      {
+        "league": "亞冠精英盃",
+        "bets": 2,
+        "wins": 1,
+        "smart_bets": 1,
+        "smart_wins": 1,
+        "conversion_pct": 100.0,
+        "win_rate_pct": 50.0
+      }
+    ],
+    "bias_summary": [
+      {
+        "band": "rank1",
+        "label": "熱門（排頭 1）",
+        "bets": 1,
+        "wins": 1,
+        "win_rate_pct": 100.0,
+        "home_wins": 1,
+        "away_wins": 0
+      },
+      {
+        "band": "rank2_3",
+        "label": "次熱（排 2–3）",
+        "bets": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "home_wins": 0,
+        "away_wins": 0
+      },
+      {
+        "band": "rank4plus",
+        "label": "冷門（排 4 或之後）",
+        "bets": 0,
+        "wins": 0,
+        "win_rate_pct": null,
+        "home_wins": 0,
+        "away_wins": 0
+      }
+    ]
+  },
+  "narrative_zh": "【2026-12-07_L3F206EAE】共 1 場，已開賽 2 場。\n聰明錢（賠率跌幅 ≥20%）共 1 注，命中 1 注，命中率 100.0%，以每注 $100 平注計，ROI +0.00%，盈虧 $0.0。\n・柏克塔哥 vs 泰拉克托｜柏克塔哥（開賽前累積跌幅 47.9%），賠率 2.09 → 1.09，勝。\n沒有低於 2.8 倍的大熱倒灶。\n臨場起飛榜：主隊 聰明錢 1/1 注（轉化率 100.0%），整體勝率 100.0%。\n聯賽榜頭名：亞冠精英盃，聰明錢 1/1 注，勝率 50.0%。\n檔位偏差：熱門（排頭 1） 1/1（100%）；次熱（排 2–3） 0/1（0%）；冷門（排 4 或之後） 0/0（—）。\n數據只作盤口分析參考，並非投注建議；請以馬會官方公布為準。",
+  "generated_at": "2026-12-07T22:20:08+08:00"
+}
