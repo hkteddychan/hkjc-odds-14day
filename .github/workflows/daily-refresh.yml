@@ -55,3 +55,61 @@ jobs:
           git add -A
           git diff --cached --quiet || git commit -m "Daily refresh $(date -u +%Y-%m-%d\ %H:%M) UTC"
           git push
+
+  # Issue #9: alert when the refresh job fails, so a silent failure is
+  # visible in hkteddychan/IamTeddy. Same-day repeat failures only add a
+  # comment to the already-open alert issue, never a new one.
+  # Needs repository secret IAMTEDDY_ALERT_TOKEN: a token with issues:write
+  # on hkteddychan/IamTeddy (least privilege; the existing scanner PAT).
+  alert-on-failure:
+    needs: refresh
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Open alert issue in IamTeddy (dedup same-day)
+        env:
+          ALERT_TOKEN: ${{ secrets.IAMTEDDY_ALERT_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, sys, urllib.parse, urllib.request
+          from datetime import datetime, timedelta, timezone
+
+          token = os.environ.get("ALERT_TOKEN", "")
+          if not token:
+              print("IAMTEDDY_ALERT_TOKEN secret is not set; cannot open alert issue", file=sys.stderr)
+              sys.exit(1)
+          run_url = os.environ["RUN_URL"]
+          today = (datetime.now(timezone.utc) + timedelta(hours=8)).strftime("%Y-%m-%d")
+          title = f"[alert] hkjc-odds-14day daily-refresh failed {today}"
+          headers = {
+              "Authorization": f"Bearer {token}",
+              "Accept": "application/vnd.github+json",
+              "X-GitHub-Api-Version": "2022-11-28",
+          }
+
+          def api(method, path, body=None):
+              req = urllib.request.Request(
+                  "https://api.github.com" + path,
+                  data=json.dumps(body).encode() if body is not None else None,
+                  method=method, headers=headers)
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  return json.load(resp)
+
+          query = urllib.parse.quote(
+              f'repo:hkteddychan/IamTeddy type:issue state:open in:title "daily-refresh failed {today}"')
+          found = api("GET", f"/search/issues?q={query}")
+          if found.get("total_count", 0) > 0:
+              number = found["items"][0]["number"]
+              api("POST", f"/repos/hkteddychan/IamTeddy/issues/{number}/comments",
+                  {"body": f"daily-refresh 再次失敗（同日已有告警單，唔開新單）。Run: {run_url}"})
+              print(f"same-day alert already open: #{number}, commented")
+              sys.exit(0)
+          created = api("POST", "/repos/hkteddychan/IamTeddy/issues",
+              {"title": title,
+               "body": f"hkjc-odds-14day `Daily refresh` 失敗（{today} HKT）。\n\n- Run: {run_url}\n- 可能原因見 https://github.com/hkteddychan/hkjc-odds-14day/issues/10（ModuleNotFoundError: No module named 'hkjc'）。\n- 本單由 daily-refresh workflow 失敗時自動開出；同日重複失敗只會留言，唔開新單。"})
+          print(f"alert issue opened: #{created['number']}")
+          EOF
