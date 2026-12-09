@@ -1,10 +1,10 @@
 {
-  "meeting_id": "2026-12-08_L303FE28E",
+  "meeting_id": "2026-12-10_L46F59F6C",
   "summary": {
-    "meeting_id": "2026-12-08_L303FE28E",
-    "generated_at": "2026-12-08T23:11:25+08:00",
-    "matches": 2,
-    "settled_matches": 2,
+    "meeting_id": "2026-12-10_L46F59F6C",
+    "generated_at": "2026-12-10T01:21:43+08:00",
+    "matches": 3,
+    "settled_matches": 6,
     "smart_money": {
       "bets": 0,
       "wins": 0,
@@ -17,16 +17,34 @@
       "picks": []
     },
     "false_favorites": {
-      "count": 1,
+      "count": 3,
       "picks": [
         {
-          "race_id": "FB0297",
-          "match": "埃及國家銀行 vs 艾古納",
-          "team": "埃及國家銀行",
+          "race_id": "FB0317",
+          "match": "艾卡列迪亞 vs 科威特SC",
+          "team": "艾卡列迪亞",
           "side": "HOME",
-          "odds": 1.56,
+          "odds": 2.47,
           "score": "0-0",
-          "price_rank": 1
+          "price_rank": 2
+        },
+        {
+          "race_id": "FB0321",
+          "match": "艾雷恩 vs 艾塔亞文",
+          "team": "艾雷恩",
+          "side": "HOME",
+          "odds": 1.48,
+          "score": "0-3",
+          "price_rank": null
+        },
+        {
+          "race_id": "FB0331",
+          "match": "阿爾華達 vs 拿薩夫",
+          "team": "拿薩夫",
+          "side": "AWAY",
+          "odds": 2.73,
+          "score": "1-0",
+          "price_rank": null
         }
       ]
     },
@@ -42,49 +60,49 @@
       {
         "side": "HOME",
         "label": "主隊",
-        "bets": 1,
-        "wins": 0,
+        "bets": 3,
+        "wins": 1,
         "smart_bets": 0,
         "smart_wins": 0,
         "conversion_pct": null,
-        "win_rate_pct": 0.0
+        "win_rate_pct": 33.33
       },
       {
         "side": "AWAY",
         "label": "客隊",
-        "bets": 1,
-        "wins": 0,
+        "bets": 3,
+        "wins": 1,
         "smart_bets": 0,
         "smart_wins": 0,
         "conversion_pct": null,
-        "win_rate_pct": 0.0
+        "win_rate_pct": 33.33
       }
     ],
     "league_leaderboard": [
       {
-        "league": "埃及超級聯賽",
-        "bets": 2,
-        "wins": 0,
+        "league": "亞冠2",
+        "bets": 6,
+        "wins": 2,
         "smart_bets": 0,
         "smart_wins": 0,
         "conversion_pct": null,
-        "win_rate_pct": 0.0
+        "win_rate_pct": 33.33
       }
     ],
     "bias_summary": [
       {
         "band": "rank1",
         "label": "熱門（排頭 1）",
-        "bets": 1,
+        "bets": 0,
         "wins": 0,
-        "win_rate_pct": 0.0,
+        "win_rate_pct": null,
         "home_wins": 0,
         "away_wins": 0
       },
       {
         "band": "rank2_3",
         "label": "次熱（排 2–3）",
-        "bets": 1,
+        "bets": 2,
         "wins": 0,
         "win_rate_pct": 0.0,
         "home_wins": 0,
@@ -93,14 +111,14 @@
       {
         "band": "rank4plus",
         "label": "冷門（排 4 或之後）",
-        "bets": 0,
-        "wins": 0,
-        "win_rate_pct": null,
-        "home_wins": 0,
-        "away_wins": 0
+        "bets": 4,
+        "wins": 2,
+        "win_rate_pct": 50.0,
+        "home_wins": 1,
+        "away_wins": 1
       }
     ]
   },
-  "narrative_zh": "【2026-12-08_L303FE28E】共 2 場，已開賽 2 場。\n本場未見符合跌幅門檻的聰明錢訊號（或尚未有完整賠率時間序列）。\n大熱倒灶共 1 注（賠率 < 2.8）：\n・埃及國家銀行 vs 艾古納｜埃及國家銀行 賠率 1.56，賽果 0-0。\n臨場起飛榜：主隊 聰明錢 0/0 注（轉化率 None%），整體勝率 0.0%。\n聯賽榜頭名：埃及超級聯賽，聰明錢 0/0 注，勝率 0.0%。\n檔位偏差：熱門（排頭 1） 0/1（0%）；次熱（排 2–3） 0/1（0%）；冷門（排 4 或之後） 0/0（—）。\n數據只作盤口分析參考，並非投注建議；請以馬會官方公布為準。",
-  "generated_at": "2026-12-08T23:11:25+08:00"
+  "narrative_zh": "【2026-12-10_L46F59F6C】共 3 場，已開賽 6 場。\n本場未見符合跌幅門檻的聰明錢訊號（或尚未有完整賠率時間序列）。\n大熱倒灶共 3 注（賠率 < 2.8）：\n・艾卡列迪亞 vs 科威特SC｜艾卡列迪亞 賠率 2.47，賽果 0-0。\n・艾雷恩 vs 艾塔亞文｜艾雷恩 賠率 1.48，賽果 0-3。\n・阿爾華達 vs 拿薩夫｜拿薩夫 賠率 2.73，賽果 1-0。\n臨場起飛榜：主隊 聰明錢 0/0 注（轉化率 None%），整體勝率 33.33%。\n聯賽榜頭名：亞冠2，聰明錢 0/0 注，勝率 33.33%。\n檔位偏差：熱門（排頭 1） 0/0（—）；次熱（排 2–3） 0/2（0%）；冷門（排 4 或之後） 2/4（50%）。\n數據只作盤口分析參考，並非投注建議；請以馬會官方公布為準。",
+  "generated_at": "2026-12-10T01:21:43+08:00"
 }
