@@ -26,11 +26,11 @@
       "HLH",
       "HHA",
       "CRS",
-      "HDC",
       "CHH",
-      "CHD",
       "CHA",
-      "CHL"
+      "CHL",
+      "CHD",
+      "HDC"
     ],
     "official_had": {
       "oddsType": "HAD",
@@ -41,26 +41,26 @@
       "line_label": "平手",
       "line_status": "AVAILABLE",
       "main": true,
-      "decimal_home": 2.47,
-      "water_home": 1.47,
-      "decimal_draw": 2.24,
-      "water_draw": 1.24,
-      "decimal_away": 3.55,
-      "water_away": 2.55
+      "decimal_home": 3.34,
+      "water_home": 2.34,
+      "decimal_draw": 1.65,
+      "water_draw": 0.65,
+      "decimal_away": 4.4,
+      "water_away": 3.4
     },
     "official_hdc": {
       "oddsType": "HDC",
       "pool_status": "SELLINGSTARTED",
       "inplay": true,
       "updateAt": "2026-12-10T00:19:12.603+08:00",
-      "condition_raw": "0.0/-0.5",
-      "line_label": "平/半",
+      "condition_raw": "0.0",
+      "line_label": "平手",
       "line_status": "AVAILABLE",
       "main": true,
-      "decimal_home": 2.08,
-      "water_home": 1.08,
-      "decimal_away": 1.68,
-      "water_away": 0.68
+      "decimal_home": 1.64,
+      "water_home": 0.64,
+      "decimal_away": 2.15,
+      "water_away": 1.15
     },
     "official_hil": {
       "oddsType": "HIL",
@@ -71,10 +71,10 @@
       "line_label": "1.5 球",
       "line_status": "AVAILABLE",
       "main": true,
-      "decimal_high": 2.38,
-      "water_high": 1.38,
-      "decimal_low": 1.51,
-      "water_low": 0.51
+      "decimal_high": 4.95,
+      "water_high": 3.95,
+      "decimal_low": 1.12,
+      "water_low": 0.12
     },
     "overseas": null,
     "label_home": null,
@@ -103,13 +103,13 @@
     "settled": false,
     "payout_confirmed": null,
     "sellingPools": [
-      "TTG",
-      "HLA",
       "NTS4",
+      "HLA",
       "HIL",
-      "HLH",
-      "CRS",
+      "TTG",
       "HHA",
+      "CRS",
+      "HLH",
       "CHL"
     ],
     "official_had": null,
@@ -118,15 +118,15 @@
       "oddsType": "HIL",
       "pool_status": "SELLINGSTARTED",
       "inplay": true,
-      "updateAt": "2026-12-10T01:11:14.557+08:00",
+      "updateAt": "2026-12-10T01:32:02.650+08:00",
       "condition_raw": "4.5",
       "line_label": "4.5 球",
       "line_status": "AVAILABLE",
       "main": true,
-      "decimal_high": 2.92,
-      "water_high": 1.92,
-      "decimal_low": 1.34,
-      "water_low": 0.34
+      "decimal_high": 4.3,
+      "water_high": 3.3,
+      "decimal_low": 1.16,
+      "water_low": 0.16
     },
     "overseas": null,
     "label_home": null,
@@ -184,50 +184,76 @@
     },
     "settled": false,
     "payout_confirmed": null,
-    "sellingPools": [],
+    "sellingPools": [
+      "FHA",
+      "FLA",
+      "HLH",
+      "FHH",
+      "FLH",
+      "NTS3",
+      "HLA",
+      "HAD",
+      "HHA",
+      "HIL",
+      "FHL",
+      "TTG",
+      "CRS",
+      "HDC",
+      "FCS",
+      "NGS3",
+      "AGS",
+      "CHD",
+      "CFA",
+      "CHA",
+      "CHH",
+      "CFH",
+      "CHL",
+      "FCH",
+      "FHC"
+    ],
     "official_had": {
       "oddsType": "HAD",
-      "pool_status": "SELLINGSTOPPED",
+      "pool_status": "SELLINGSTARTED",
       "inplay": true,
-      "updateAt": "2026-12-10T01:18:00.019+08:00",
+      "updateAt": "2026-12-10T01:33:20.589+08:00",
       "condition_raw": "0.0",
       "line_label": "平手",
       "line_status": "AVAILABLE",
       "main": true,
-      "decimal_home": 2.04,
-      "water_home": 1.04,
-      "decimal_draw": 2.98,
-      "water_draw": 1.98,
-      "decimal_away": 3.22,
-      "water_away": 2.22
+      "decimal_home": 1.89,
+      "water_home": 0.89,
+      "decimal_draw": 2.78,
+      "water_draw": 1.78,
+      "decimal_away": 4.1,
+      "water_away": 3.1
     },
     "official_hdc": {
       "oddsType": "HDC",
-      "pool_status": "SELLINGSTOPPED",
+      "pool_status": "SELLINGSTARTED",
       "inplay": true,
-      "updateAt": "2026-12-10T01:18:00.019+08:00",
+      "updateAt": "2026-12-10T01:33:20.589+08:00",
       "condition_raw": "0.0/-0.5",
       "line_label": "平/半",
       "line_status": "AVAILABLE",
       "main": true,
-      "decimal_home": 1.76,
-      "water_home": 0.76,
-      "decimal_away": 1.97,
-      "water_away": 0.97
+      "decimal_home": 1.7,
+      "water_home": 0.7,
+      "decimal_away": 2.05,
+      "water_away": 1.05
     },
     "official_hil": {
       "oddsType": "HIL",
-      "pool_status": "SELLINGSTOPPED",
+      "pool_status": "SELLINGSTARTED",
       "inplay": true,
-      "updateAt": "2026-12-10T01:18:00.019+08:00",
-      "condition_raw": "4.5",
-      "line_label": "4.5 球",
+      "updateAt": "2026-12-10T01:33:20.589+08:00",
+      "condition_raw": "3.5",
+      "line_label": "3.5 球",
       "line_status": "AVAILABLE",
       "main": true,
-      "decimal_high": 2.4,
-      "water_high": 1.4,
-      "decimal_low": 1.5,
-      "water_low": 0.5
+      "decimal_high": 1.81,
+      "water_high": 0.81,
+      "decimal_low": 1.89,
+      "water_low": 0.89
     },
     "overseas": null,
     "label_home": null,
@@ -305,26 +331,26 @@
       "line_label": "平手",
       "line_status": "AVAILABLE",
       "main": true,
-      "decimal_home": 5.5,
-      "water_home": 4.5,
-      "decimal_draw": 3.9,
-      "water_draw": 2.9,
-      "decimal_away": 1.45,
-      "water_away": 0.45
+      "decimal_home": 5.3,
+      "water_home": 4.3,
+      "decimal_draw": 3.85,
+      "water_draw": 2.85,
+      "decimal_away": 1.47,
+      "water_away": 0.47
     },
     "official_hdc": {
       "oddsType": "HDC",
       "pool_status": "SELLINGSTARTED",
-      "inplay": false,
+      "inplay": true,
       "updateAt": "2026-12-07T19:30:01.821+08:00",
       "condition_raw": "+0.5/+1.0",
       "line_label": "受半/一",
       "line_status": "AVAILABLE",
       "main": true,
-      "decimal_home": 2.13,
-      "water_home": 1.13,
-      "decimal_away": 1.7,
-      "water_away": 0.7
+      "decimal_home": 2.1,
+      "water_home": 1.1,
+      "decimal_away": 1.72,
+      "water_away": 0.72
     },
     "official_hil": {
       "oddsType": "HIL",
@@ -344,73 +370,188 @@
       "source": "tipsme",
       "tipsme_id": 117207,
       "url": "https://tipsme.hk/match/117207/odds",
-      "last_updated": "2026-12-10T01:13:29.927159",
+      "last_updated": "2026-12-10T01:35:50.23053",
       "matched_line": "受半/一",
       "basis": {
-        "book": "外圍中位",
+        "book": "平*",
         "line": "受半/一",
-        "home": 1.055,
-        "away": 0.755
+        "line_value": 0.75,
+        "home": 1.09,
+        "away": 0.81
       },
-      "basis_note": "同一盤口外圍莊家中位（已剔除馬*、最小值、最大值及空白）",
+      "basis_note": "同一盤口的平*（平博／Pinnacle，Tipsme 轉寫）最新水位",
       "consensus": {
-        "n_books": 2,
-        "median_home": 1.05,
-        "median_away": 0.76,
-        "min_home": 0.95,
-        "max_home": 1.16,
+        "n_books": 10,
+        "median_home": 1.07,
+        "median_away": 0.81,
+        "min_home": 1.05,
+        "max_home": 1.12,
         "min_away": 0.7,
-        "max_away": 0.81,
+        "max_away": 0.84,
         "books": [
+          {
+            "book": "18*",
+            "line": "受半/一",
+            "line_value": 0.75,
+            "home": 1.05,
+            "away": 0.79
+          },
           {
             "book": "1x*",
             "line": "受半/一",
             "line_value": 0.75,
-            "home": 1.16,
+            "home": 1.06,
             "away": 0.81
+          },
+          {
+            "book": "36*",
+            "line": "受半/一",
+            "line_value": 0.75,
+            "home": 1.05,
+            "away": 0.8
+          },
+          {
+            "book": "Crow*",
+            "line": "受半/一",
+            "line_value": 0.75,
+            "home": 1.08,
+            "away": 0.81
+          },
+          {
+            "book": "利*",
+            "line": "受半/一",
+            "line_value": 0.75,
+            "home": 1.12,
+            "away": 0.83
           },
           {
             "book": "威*",
             "line": "受半/一",
             "line_value": 0.75,
-            "home": 0.95,
+            "home": 1.05,
             "away": 0.7
+          },
+          {
+            "book": "平*",
+            "line": "受半/一",
+            "line_value": 0.75,
+            "home": 1.09,
+            "away": 0.81
+          },
+          {
+            "book": "易*",
+            "line": "受半/一",
+            "line_value": 0.75,
+            "home": 1.1,
+            "away": 0.78
+          },
+          {
+            "book": "澳*",
+            "line": "受半/一",
+            "line_value": 0.75,
+            "home": 1.06,
+            "away": 0.78
+          },
+          {
+            "book": "盈*",
+            "line": "受半/一",
+            "line_value": 0.75,
+            "home": 1.08,
+            "away": 0.84
           }
         ]
       },
-      "n_books": 2,
-      "lastUpdatedTime": "2026-12-10T01:13:29.927159",
+      "n_books": 10,
+      "lastUpdatedTime": "2026-12-10T01:35:50.23053",
       "books_same_line": [
+        {
+          "book": "澳*",
+          "line": "受半/一",
+          "line_value": 0.75,
+          "home": 1.06,
+          "away": 0.78
+        },
+        {
+          "book": "Crow*",
+          "line": "受半/一",
+          "line_value": 0.75,
+          "home": 1.08,
+          "away": 0.81
+        },
+        {
+          "book": "36*",
+          "line": "受半/一",
+          "line_value": 0.75,
+          "home": 1.05,
+          "away": 0.8
+        },
         {
           "book": "威*",
           "line": "受半/一",
           "line_value": 0.75,
-          "home": 0.95,
+          "home": 1.05,
           "away": 0.7
+        },
+        {
+          "book": "易*",
+          "line": "受半/一",
+          "line_value": 0.75,
+          "home": 1.1,
+          "away": 0.78
+        },
+        {
+          "book": "利*",
+          "line": "受半/一",
+          "line_value": 0.75,
+          "home": 1.12,
+          "away": 0.83
+        },
+        {
+          "book": "盈*",
+          "line": "受半/一",
+          "line_value": 0.75,
+          "home": 1.08,
+          "away": 0.84
+        },
+        {
+          "book": "18*",
+          "line": "受半/一",
+          "line_value": 0.75,
+          "home": 1.05,
+          "away": 0.79
+        },
+        {
+          "book": "平*",
+          "line": "受半/一",
+          "line_value": 0.75,
+          "home": 1.09,
+          "away": 0.81
         },
         {
           "book": "1x*",
           "line": "受半/一",
           "line_value": 0.75,
-          "home": 1.16,
+          "home": 1.06,
           "away": 0.81
         }
       ]
     },
     "label_home": {
-      "label": "高水",
-      "hk_water": 1.13,
-      "market_water": 1.055,
-      "diff": 0.075
+      "label": "近水",
+      "hk_water": 1.1,
+      "market_water": 1.09,
+      "diff": 0.01
     },
     "label_away": {
       "label": "低水",
-      "hk_water": 0.7,
-      "market_water": 0.755,
-      "diff": -0.055
+      "hk_water": 0.72,
+      "market_water": 0.81,
+      "diff": -0.09
     },
-    "notes": [],
-    "market_basis": "同一盤口外圍莊家中位（已剔除馬*、最小值、最大值及空白）"
+    "notes": [
+      "此場已開賽或非賽前盤：馬會數字為當下報價，Tipsme／外圍可能仍是開賽前最後一報，時間不完全相同。"
+    ],
+    "market_basis": "同一盤口的平*（平博／Pinnacle，Tipsme 轉寫）最新水位"
   },
   {
     "frontEndId": "FB0259",
@@ -499,7 +640,7 @@
     "official_hdc": {
       "oddsType": "HDC",
       "pool_status": "SELLINGSTARTED",
-      "inplay": false,
+      "inplay": true,
       "updateAt": "2026-12-07T19:30:01.821+08:00",
       "condition_raw": "0.0",
       "line_label": "平手",
@@ -528,7 +669,7 @@
       "source": "tipsme",
       "tipsme_id": 117236,
       "url": "https://tipsme.hk/match/117236/odds",
-      "last_updated": "2026-12-10T01:19:28.38673",
+      "last_updated": "2026-12-10T01:20:51.764067",
       "matched_line": "平手",
       "basis": {
         "book": "平*",
@@ -634,7 +775,7 @@
         ]
       },
       "n_books": 14,
-      "lastUpdatedTime": "2026-12-10T01:19:28.38673",
+      "lastUpdatedTime": "2026-12-10T01:20:51.764067",
       "books_same_line": [
         {
           "book": "澳*",
@@ -748,7 +889,9 @@
       "market_water": 0.84,
       "diff": -0.02
     },
-    "notes": [],
+    "notes": [
+      "此場已開賽或非賽前盤：馬會數字為當下報價，Tipsme／外圍可能仍是開賽前最後一報，時間不完全相同。"
+    ],
     "market_basis": "同一盤口的平*（平博／Pinnacle，Tipsme 轉寫）最新水位"
   },
   {
@@ -792,12 +935,12 @@
       "line_label": "平手",
       "line_status": "AVAILABLE",
       "main": true,
-      "decimal_home": 2.32,
-      "water_home": 1.32,
-      "decimal_draw": 2.92,
-      "water_draw": 1.92,
-      "decimal_away": 2.78,
-      "water_away": 1.78
+      "decimal_home": 2.35,
+      "water_home": 1.35,
+      "decimal_draw": 2.84,
+      "water_draw": 1.84,
+      "decimal_away": 2.82,
+      "water_away": 1.82
     },
     "official_hdc": null,
     "official_hil": {
@@ -809,22 +952,22 @@
       "line_label": "2.5 球",
       "line_status": "AVAILABLE",
       "main": true,
-      "decimal_high": 2.2,
-      "water_high": 1.2,
-      "decimal_low": 1.59,
-      "water_low": 0.59
+      "decimal_high": 2.4,
+      "water_high": 1.4,
+      "decimal_low": 1.5,
+      "water_low": 0.5
     },
     "overseas": {
       "source": "tipsme",
       "tipsme_id": 117279,
       "url": "https://tipsme.hk/match/117279/odds",
-      "last_updated": "2026-12-10T01:19:32.687607",
+      "last_updated": "2026-12-10T01:23:52.17154",
       "matched_line": null,
       "basis": null,
       "basis_note": "馬會未有可用讓球主盤",
       "consensus": null,
       "n_books": 0,
-      "lastUpdatedTime": "2026-12-10T01:19:32.687607",
+      "lastUpdatedTime": "2026-12-10T01:23:52.17154",
       "books_same_line": []
     },
     "label_home": null,
@@ -1091,13 +1234,13 @@
       "source": "tipsme",
       "tipsme_id": 117239,
       "url": "https://tipsme.hk/match/117239/odds",
-      "last_updated": "2026-12-10T01:02:18.823271",
+      "last_updated": "2026-12-10T01:37:36.88232",
       "matched_line": null,
       "basis": null,
       "basis_note": "馬會未有可用讓球主盤",
       "consensus": null,
       "n_books": 0,
-      "lastUpdatedTime": "2026-12-10T01:02:18.823271",
+      "lastUpdatedTime": "2026-12-10T01:37:36.88232",
       "books_same_line": []
     },
     "label_home": null,
@@ -1186,7 +1329,7 @@
       "source": "tipsme",
       "tipsme_id": 117238,
       "url": "https://tipsme.hk/match/117238/odds",
-      "last_updated": "2026-12-10T00:58:25.765163",
+      "last_updated": "2026-12-10T01:25:57.851564",
       "matched_line": "平手",
       "basis": {
         "book": "平*",
@@ -1198,26 +1341,26 @@
       "basis_note": "同一盤口的平*（平博／Pinnacle，Tipsme 轉寫）最新水位",
       "consensus": {
         "n_books": 14,
-        "median_home": 0.97,
-        "median_away": 0.88,
-        "min_home": 0.85,
-        "max_home": 1.02,
+        "median_home": 0.98,
+        "median_away": 0.87,
+        "min_home": 0.86,
+        "max_home": 1.03,
         "min_away": 0.8,
-        "max_away": 0.92,
+        "max_away": 0.91,
         "books": [
           {
             "book": "12*",
             "line": "平手",
             "line_value": -0.0,
-            "home": 1.02,
-            "away": 0.88
+            "home": 1.03,
+            "away": 0.87
           },
           {
             "book": "18*",
             "line": "平手",
             "line_value": -0.0,
-            "home": 0.95,
-            "away": 0.86
+            "home": 0.96,
+            "away": 0.84
           },
           {
             "book": "1x*",
@@ -1230,22 +1373,22 @@
             "book": "36*",
             "line": "平手",
             "line_value": -0.0,
-            "home": 0.98,
-            "away": 0.88
+            "home": 1.0,
+            "away": 0.85
           },
           {
             "book": "Crow*",
             "line": "平手",
             "line_value": -0.0,
-            "home": 0.96,
-            "away": 0.92
+            "home": 0.99,
+            "away": 0.89
           },
           {
             "book": "Interwet*",
             "line": "平手",
             "line_value": -0.0,
-            "home": 0.85,
-            "away": 0.85
+            "home": 0.9,
+            "away": 0.8
           },
           {
             "book": "偉*",
@@ -1279,8 +1422,8 @@
             "book": "明*",
             "line": "平手",
             "line_value": -0.0,
-            "home": 1.02,
-            "away": 0.88
+            "home": 1.03,
+            "away": 0.87
           },
           {
             "book": "易*",
@@ -1292,7 +1435,7 @@
         ]
       },
       "n_books": 14,
-      "lastUpdatedTime": "2026-12-10T00:58:25.765163",
+      "lastUpdatedTime": "2026-12-10T01:25:57.851564",
       "books_same_line": [
         {
           "book": "澳*",
@@ -1305,15 +1448,15 @@
           "book": "Crow*",
           "line": "平手",
           "line_value": -0.0,
-          "home": 0.96,
-          "away": 0.92
+          "home": 0.99,
+          "away": 0.89
         },
         {
           "book": "36*",
           "line": "平手",
           "line_value": -0.0,
-          "home": 0.98,
-          "away": 0.88
+          "home": 1.0,
+          "away": 0.85
         },
         {
           "book": "威*",
@@ -1340,22 +1483,22 @@
           "book": "明*",
           "line": "平手",
           "line_value": -0.0,
-          "home": 1.02,
-          "away": 0.88
+          "home": 1.03,
+          "away": 0.87
         },
         {
           "book": "Interwet*",
           "line": "平手",
           "line_value": -0.0,
-          "home": 0.85,
-          "away": 0.85
+          "home": 0.9,
+          "away": 0.8
         },
         {
           "book": "12*",
           "line": "平手",
           "line_value": -0.0,
-          "home": 1.02,
-          "away": 0.88
+          "home": 1.03,
+          "away": 0.87
         },
         {
           "book": "利*",
@@ -1368,15 +1511,15 @@
           "book": "盈*",
           "line": "平手",
           "line_value": -0.0,
-          "home": 1.0,
-          "away": 0.9
+          "home": 1.02,
+          "away": 0.88
         },
         {
           "book": "18*",
           "line": "平手",
           "line_value": -0.0,
-          "home": 0.95,
-          "away": 0.86
+          "home": 0.96,
+          "away": 0.84
         },
         {
           "book": "平*",
@@ -1476,13 +1619,13 @@
       "source": "tipsme",
       "tipsme_id": 117240,
       "url": "https://tipsme.hk/match/117240/odds",
-      "last_updated": "2026-12-10T00:59:49.75161",
+      "last_updated": "2026-12-10T01:35:25.583278",
       "matched_line": null,
       "basis": null,
       "basis_note": "馬會未有可用讓球主盤",
       "consensus": null,
       "n_books": 0,
-      "lastUpdatedTime": "2026-12-10T00:59:49.75161",
+      "lastUpdatedTime": "2026-12-10T01:35:25.583278",
       "books_same_line": []
     },
     "label_home": null,
@@ -1576,7 +1719,7 @@
       "source": "tipsme",
       "tipsme_id": 117246,
       "url": "https://tipsme.hk/match/117246/odds",
-      "last_updated": "2026-12-10T01:14:28.668249",
+      "last_updated": "2026-12-10T01:32:37.906717",
       "matched_line": "平/半",
       "basis": {
         "book": "外圍中位",
@@ -1625,7 +1768,7 @@
         ]
       },
       "n_books": 4,
-      "lastUpdatedTime": "2026-12-10T01:14:28.668249",
+      "lastUpdatedTime": "2026-12-10T01:32:37.906717",
       "books_same_line": [
         {
           "book": "36*",
@@ -1778,7 +1921,7 @@
       "source": "tipsme",
       "tipsme_id": 117208,
       "url": "https://tipsme.hk/match/117208/odds",
-      "last_updated": "2026-12-10T01:12:10.689205",
+      "last_updated": "2026-12-10T01:35:43.529765",
       "matched_line": "受半/一",
       "basis": {
         "book": "平*",
@@ -1791,18 +1934,18 @@
       "consensus": {
         "n_books": 12,
         "median_home": 0.91,
-        "median_away": 0.99,
-        "min_home": 0.73,
-        "max_home": 0.93,
-        "min_away": 0.95,
-        "max_away": 1.03,
+        "median_away": 0.98,
+        "min_home": 0.8,
+        "max_home": 0.94,
+        "min_away": 0.91,
+        "max_away": 1.02,
         "books": [
           {
             "book": "12*",
             "line": "受半/一",
             "line_value": 0.75,
-            "home": 0.91,
-            "away": 1.03
+            "home": 0.92,
+            "away": 1.02
           },
           {
             "book": "18*",
@@ -1836,15 +1979,15 @@
             "book": "利*",
             "line": "受半/一",
             "line_value": 0.75,
-            "home": 0.93,
-            "away": 1.01
+            "home": 0.92,
+            "away": 1.02
           },
           {
             "book": "威*",
             "line": "受半/一",
             "line_value": 0.75,
-            "home": 0.73,
-            "away": 1.0
+            "home": 0.8,
+            "away": 0.91
           },
           {
             "book": "平*",
@@ -1865,7 +2008,7 @@
             "line": "受半/一",
             "line_value": 0.75,
             "home": 0.9,
-            "away": 0.99
+            "away": 1.0
           },
           {
             "book": "澳*",
@@ -1878,13 +2021,13 @@
             "book": "盈*",
             "line": "受半/一",
             "line_value": 0.75,
-            "home": 0.93,
-            "away": 0.99
+            "home": 0.94,
+            "away": 0.98
           }
         ]
       },
       "n_books": 12,
-      "lastUpdatedTime": "2026-12-10T01:12:10.689205",
+      "lastUpdatedTime": "2026-12-10T01:35:43.529765",
       "books_same_line": [
         {
           "book": "澳*",
@@ -1911,15 +2054,15 @@
           "book": "威*",
           "line": "受半/一",
           "line_value": 0.75,
-          "home": 0.73,
-          "away": 1.0
+          "home": 0.8,
+          "away": 0.91
         },
         {
           "book": "易*",
           "line": "受半/一",
           "line_value": 0.75,
           "home": 0.9,
-          "away": 0.99
+          "away": 1.0
         },
         {
           "book": "偉*",
@@ -1939,22 +2082,22 @@
           "book": "12*",
           "line": "受半/一",
           "line_value": 0.75,
-          "home": 0.91,
-          "away": 1.03
+          "home": 0.92,
+          "away": 1.02
         },
         {
           "book": "利*",
           "line": "受半/一",
           "line_value": 0.75,
-          "home": 0.93,
-          "away": 1.01
+          "home": 0.92,
+          "away": 1.02
         },
         {
           "book": "盈*",
           "line": "受半/一",
           "line_value": 0.75,
-          "home": 0.93,
-          "away": 0.99
+          "home": 0.94,
+          "away": 0.98
         },
         {
           "book": "18*",
@@ -2094,18 +2237,19 @@
       "source": "tipsme",
       "tipsme_id": 117243,
       "url": "https://tipsme.hk/match/117243/odds",
-      "last_updated": "2026-12-10T01:17:36.687849",
+      "last_updated": "2026-12-10T01:36:27.596851",
       "matched_line": "平手",
       "basis": {
-        "book": "外圍中位",
+        "book": "平*",
         "line": "平手",
-        "home": 1.065,
-        "away": 0.805
+        "line_value": -0.0,
+        "home": 1.13,
+        "away": 0.82
       },
-      "basis_note": "同一盤口外圍莊家中位（已剔除馬*、最小值、最大值及空白）",
+      "basis_note": "同一盤口的平*（平博／Pinnacle，Tipsme 轉寫）最新水位",
       "consensus": {
-        "n_books": 10,
-        "median_home": 1.06,
+        "n_books": 11,
+        "median_home": 1.07,
         "median_away": 0.81,
         "min_home": 0.95,
         "max_home": 1.13,
@@ -2123,8 +2267,8 @@
             "book": "18*",
             "line": "平手",
             "line_value": -0.0,
-            "home": 1.06,
-            "away": 0.78
+            "home": 1.07,
+            "away": 0.77
           },
           {
             "book": "1x*",
@@ -2162,6 +2306,13 @@
             "away": 0.7
           },
           {
+            "book": "平*",
+            "line": "平手",
+            "line_value": -0.0,
+            "home": 1.13,
+            "away": 0.82
+          },
+          {
             "book": "明*",
             "line": "平手",
             "line_value": -0.0,
@@ -2184,8 +2335,8 @@
           }
         ]
       },
-      "n_books": 10,
-      "lastUpdatedTime": "2026-12-10T01:17:36.687849",
+      "n_books": 11,
+      "lastUpdatedTime": "2026-12-10T01:36:27.596851",
       "books_same_line": [
         {
           "book": "澳*",
@@ -2247,8 +2398,15 @@
           "book": "18*",
           "line": "平手",
           "line_value": -0.0,
-          "home": 1.06,
-          "away": 0.78
+          "home": 1.07,
+          "away": 0.77
+        },
+        {
+          "book": "平*",
+          "line": "平手",
+          "line_value": -0.0,
+          "home": 1.13,
+          "away": 0.82
         },
         {
           "book": "1x*",
@@ -2262,17 +2420,17 @@
     "label_home": {
       "label": "低水",
       "hk_water": 0.99,
-      "market_water": 1.065,
-      "diff": -0.075
+      "market_water": 1.13,
+      "diff": -0.14
     },
     "label_away": {
       "label": "近水",
       "hk_water": 0.81,
-      "market_water": 0.805,
-      "diff": 0.005
+      "market_water": 0.82,
+      "diff": -0.01
     },
     "notes": [],
-    "market_basis": "同一盤口外圍莊家中位（已剔除馬*、最小值、最大值及空白）"
+    "market_basis": "同一盤口的平*（平博／Pinnacle，Tipsme 轉寫）最新水位"
   },
   {
     "frontEndId": "FB0263",
@@ -3322,13 +3480,13 @@
       "source": "tipsme",
       "tipsme_id": 117247,
       "url": "https://tipsme.hk/match/117247/odds",
-      "last_updated": "2026-12-10T01:17:07.72068",
+      "last_updated": "2026-12-10T01:35:37.240824",
       "matched_line": null,
       "basis": null,
       "basis_note": "馬會未有可用讓球主盤",
       "consensus": null,
       "n_books": 0,
-      "lastUpdatedTime": "2026-12-10T01:17:07.72068",
+      "lastUpdatedTime": "2026-12-10T01:35:37.240824",
       "books_same_line": []
     },
     "label_home": null,
@@ -3422,7 +3580,7 @@
       "source": "tipsme",
       "tipsme_id": 117244,
       "url": "https://tipsme.hk/match/117244/odds",
-      "last_updated": "2026-12-10T01:08:22.059628",
+      "last_updated": "2026-12-10T01:35:30.160225",
       "matched_line": "受平/半",
       "basis": {
         "book": "平*",
@@ -3435,25 +3593,25 @@
       "consensus": {
         "n_books": 12,
         "median_home": 0.86,
-        "median_away": 1.02,
+        "median_away": 1.03,
         "min_home": 0.7,
-        "max_home": 0.9,
+        "max_home": 0.89,
         "min_away": 0.95,
-        "max_away": 1.05,
+        "max_away": 1.06,
         "books": [
           {
             "book": "12*",
             "line": "受平/半",
             "line_value": 0.25,
-            "home": 0.9,
-            "away": 1.04
+            "home": 0.89,
+            "away": 1.05
           },
           {
             "book": "18*",
             "line": "受平/半",
             "line_value": 0.25,
             "home": 0.84,
-            "away": 0.98
+            "away": 0.99
           },
           {
             "book": "36*",
@@ -3474,14 +3632,14 @@
             "line": "受平/半",
             "line_value": 0.25,
             "home": 0.82,
-            "away": 0.97
+            "away": 0.98
           },
           {
             "book": "利*",
             "line": "受平/半",
             "line_value": 0.25,
-            "home": 0.89,
-            "away": 1.05
+            "home": 0.88,
+            "away": 1.06
           },
           {
             "book": "威*",
@@ -3501,15 +3659,15 @@
             "book": "明*",
             "line": "受平/半",
             "line_value": 0.25,
-            "home": 0.9,
-            "away": 1.04
+            "home": 0.89,
+            "away": 1.05
           },
           {
             "book": "易*",
             "line": "受平/半",
             "line_value": 0.25,
             "home": 0.87,
-            "away": 1.02
+            "away": 1.03
           },
           {
             "book": "澳*",
@@ -3522,13 +3680,13 @@
             "book": "盈*",
             "line": "受平/半",
             "line_value": 0.25,
-            "home": 0.88,
-            "away": 1.04
+            "home": 0.87,
+            "away": 1.05
           }
         ]
       },
       "n_books": 12,
-      "lastUpdatedTime": "2026-12-10T01:08:22.059628",
+      "lastUpdatedTime": "2026-12-10T01:35:30.160225",
       "books_same_line": [
         {
           "book": "澳*",
@@ -3563,49 +3721,49 @@
           "line": "受平/半",
           "line_value": 0.25,
           "home": 0.87,
-          "away": 1.02
+          "away": 1.03
         },
         {
           "book": "偉*",
           "line": "受平/半",
           "line_value": 0.25,
           "home": 0.82,
-          "away": 0.97
+          "away": 0.98
         },
         {
           "book": "明*",
-          "line": "受平/半",
-          "line_value": 0.25,
-          "home": 0.9,
-          "away": 1.04
-        },
-        {
-          "book": "12*",
-          "line": "受平/半",
-          "line_value": 0.25,
-          "home": 0.9,
-          "away": 1.04
-        },
-        {
-          "book": "利*",
           "line": "受平/半",
           "line_value": 0.25,
           "home": 0.89,
           "away": 1.05
         },
         {
-          "book": "盈*",
+          "book": "12*",
+          "line": "受平/半",
+          "line_value": 0.25,
+          "home": 0.89,
+          "away": 1.05
+        },
+        {
+          "book": "利*",
           "line": "受平/半",
           "line_value": 0.25,
           "home": 0.88,
-          "away": 1.04
+          "away": 1.06
+        },
+        {
+          "book": "盈*",
+          "line": "受平/半",
+          "line_value": 0.25,
+          "home": 0.87,
+          "away": 1.05
         },
         {
           "book": "18*",
           "line": "受平/半",
           "line_value": 0.25,
           "home": 0.84,
-          "away": 0.98
+          "away": 0.99
         },
         {
           "book": "平*",
@@ -3851,17 +4009,18 @@
       "source": "tipsme",
       "tipsme_id": 117254,
       "url": "https://tipsme.hk/match/117254/odds",
-      "last_updated": "2026-12-10T01:10:15.518974",
+      "last_updated": "2026-12-10T01:33:17.169696",
       "matched_line": "受平/半",
       "basis": {
-        "book": "外圍中位",
+        "book": "平*",
         "line": "受平/半",
-        "home": 0.96,
+        "line_value": 0.25,
+        "home": 1.0,
         "away": 0.75
       },
-      "basis_note": "同一盤口外圍莊家中位（已剔除馬*、最小值、最大值及空白）",
+      "basis_note": "同一盤口的平*（平博／Pinnacle，Tipsme 轉寫）最新水位",
       "consensus": {
-        "n_books": 5,
+        "n_books": 6,
         "median_home": 0.96,
         "median_away": 0.75,
         "min_home": 0.9,
@@ -3894,8 +4053,15 @@
             "book": "偉*",
             "line": "受平/半",
             "line_value": 0.25,
-            "home": 0.96,
-            "away": 0.77
+            "home": 0.97,
+            "away": 0.76
+          },
+          {
+            "book": "平*",
+            "line": "受平/半",
+            "line_value": 0.25,
+            "home": 1.0,
+            "away": 0.75
           },
           {
             "book": "盈*",
@@ -3906,8 +4072,8 @@
           }
         ]
       },
-      "n_books": 5,
-      "lastUpdatedTime": "2026-12-10T01:10:15.518974",
+      "n_books": 6,
+      "lastUpdatedTime": "2026-12-10T01:33:17.169696",
       "books_same_line": [
         {
           "book": "36*",
@@ -3920,8 +4086,8 @@
           "book": "偉*",
           "line": "受平/半",
           "line_value": 0.25,
-          "home": 0.96,
-          "away": 0.77
+          "home": 0.97,
+          "away": 0.76
         },
         {
           "book": "盈*",
@@ -3938,6 +4104,13 @@
           "away": 0.75
         },
         {
+          "book": "平*",
+          "line": "受平/半",
+          "line_value": 0.25,
+          "home": 1.0,
+          "away": 0.75
+        },
+        {
           "book": "1x*",
           "line": "受平/半",
           "line_value": 0.25,
@@ -3949,8 +4122,8 @@
     "label_home": {
       "label": "高水",
       "hk_water": 1.05,
-      "market_water": 0.96,
-      "diff": 0.09
+      "market_water": 1.0,
+      "diff": 0.05
     },
     "label_away": {
       "label": "低水",
@@ -3959,7 +4132,7 @@
       "diff": -0.07
     },
     "notes": [],
-    "market_basis": "同一盤口外圍莊家中位（已剔除馬*、最小值、最大值及空白）"
+    "market_basis": "同一盤口的平*（平博／Pinnacle，Tipsme 轉寫）最新水位"
   },
   {
     "frontEndId": "FB0350",
@@ -4043,7 +4216,7 @@
       "source": "tipsme",
       "tipsme_id": 117284,
       "url": "https://tipsme.hk/match/117284/odds",
-      "last_updated": "2026-12-10T00:36:39.31604",
+      "last_updated": "2026-12-10T01:33:21.149238",
       "matched_line": "受平/半",
       "basis": {
         "book": "平*",
@@ -4121,7 +4294,7 @@
         ]
       },
       "n_books": 8,
-      "lastUpdatedTime": "2026-12-10T00:36:39.31604",
+      "lastUpdatedTime": "2026-12-10T01:33:21.149238",
       "books_same_line": [
         {
           "book": "澳*",
@@ -4306,7 +4479,7 @@
       "source": "tipsme",
       "tipsme_id": 117255,
       "url": "https://tipsme.hk/match/117255/odds",
-      "last_updated": "2026-12-10T00:40:07.556448",
+      "last_updated": "2026-12-10T01:28:28.02657",
       "matched_line": "平手",
       "basis": {
         "book": "Interwet*",
@@ -4335,7 +4508,7 @@
         ]
       },
       "n_books": 1,
-      "lastUpdatedTime": "2026-12-10T00:40:07.556448",
+      "lastUpdatedTime": "2026-12-10T01:28:28.02657",
       "books_same_line": [
         {
           "book": "Interwet*",
@@ -4471,7 +4644,7 @@
       "source": "tipsme",
       "tipsme_id": 117256,
       "url": "https://tipsme.hk/match/117256/odds",
-      "last_updated": "2026-12-10T00:46:21.025356",
+      "last_updated": "2026-12-10T01:31:58.429339",
       "matched_line": "平手",
       "basis": {
         "book": "平*",
@@ -4577,7 +4750,7 @@
         ]
       },
       "n_books": 13,
-      "lastUpdatedTime": "2026-12-10T00:46:21.025356",
+      "lastUpdatedTime": "2026-12-10T01:31:58.429339",
       "books_same_line": [
         {
           "book": "澳*",
@@ -4790,7 +4963,7 @@
       "source": "tipsme",
       "tipsme_id": 117302,
       "url": "https://tipsme.hk/match/117302/odds",
-      "last_updated": "2026-12-10T01:02:41.35257",
+      "last_updated": "2026-12-10T01:33:40.507213",
       "matched_line": "受半/一",
       "basis": {
         "book": "1x*",
@@ -4819,7 +4992,7 @@
         ]
       },
       "n_books": 1,
-      "lastUpdatedTime": "2026-12-10T01:02:41.35257",
+      "lastUpdatedTime": "2026-12-10T01:33:40.507213",
       "books_same_line": [
         {
           "book": "1x*",
@@ -5832,7 +6005,7 @@
       "source": "tipsme",
       "tipsme_id": 117261,
       "url": "https://tipsme.hk/match/117261/odds",
-      "last_updated": "2026-12-10T01:15:26.263482",
+      "last_updated": "2026-12-10T01:37:28.205468",
       "matched_line": "平手",
       "basis": {
         "book": "平*",
@@ -5845,9 +6018,9 @@
       "consensus": {
         "n_books": 14,
         "median_home": 0.97,
-        "median_away": 0.89,
+        "median_away": 0.88,
         "min_home": 0.9,
-        "max_home": 1.0,
+        "max_home": 1.01,
         "min_away": 0.8,
         "max_away": 0.92,
         "books": [
@@ -5855,15 +6028,15 @@
             "book": "12*",
             "line": "平手",
             "line_value": -0.0,
-            "home": 0.98,
-            "away": 0.9
+            "home": 1.0,
+            "away": 0.88
           },
           {
             "book": "18*",
             "line": "平手",
             "line_value": -0.0,
-            "home": 0.93,
-            "away": 0.85
+            "home": 0.94,
+            "away": 0.84
           },
           {
             "book": "1x*",
@@ -5897,15 +6070,15 @@
             "book": "偉*",
             "line": "平手",
             "line_value": -0.0,
-            "home": 0.93,
-            "away": 0.86
+            "home": 0.94,
+            "away": 0.85
           },
           {
             "book": "利*",
             "line": "平手",
             "line_value": -0.0,
-            "home": 1.0,
-            "away": 0.9
+            "home": 1.01,
+            "away": 0.89
           },
           {
             "book": "威*",
@@ -5925,20 +6098,20 @@
             "book": "明*",
             "line": "平手",
             "line_value": -0.0,
-            "home": 0.98,
-            "away": 0.9
+            "home": 1.0,
+            "away": 0.88
           },
           {
             "book": "易*",
             "line": "平手",
             "line_value": -0.0,
             "home": 0.97,
-            "away": 0.87
+            "away": 0.86
           }
         ]
       },
       "n_books": 14,
-      "lastUpdatedTime": "2026-12-10T01:15:26.263482",
+      "lastUpdatedTime": "2026-12-10T01:37:28.205468",
       "books_same_line": [
         {
           "book": "澳*",
@@ -5973,21 +6146,21 @@
           "line": "平手",
           "line_value": -0.0,
           "home": 0.97,
-          "away": 0.87
+          "away": 0.86
         },
         {
           "book": "偉*",
           "line": "平手",
           "line_value": -0.0,
-          "home": 0.93,
-          "away": 0.86
+          "home": 0.94,
+          "away": 0.85
         },
         {
           "book": "明*",
           "line": "平手",
           "line_value": -0.0,
-          "home": 0.98,
-          "away": 0.9
+          "home": 1.0,
+          "away": 0.88
         },
         {
           "book": "Interwet*",
@@ -6000,15 +6173,15 @@
           "book": "12*",
           "line": "平手",
           "line_value": -0.0,
-          "home": 0.98,
-          "away": 0.9
+          "home": 1.0,
+          "away": 0.88
         },
         {
           "book": "利*",
           "line": "平手",
           "line_value": -0.0,
-          "home": 1.0,
-          "away": 0.9
+          "home": 1.01,
+          "away": 0.89
         },
         {
           "book": "盈*",
@@ -6021,8 +6194,8 @@
           "book": "18*",
           "line": "平手",
           "line_value": -0.0,
-          "home": 0.93,
-          "away": 0.85
+          "home": 0.94,
+          "away": 0.84
         },
         {
           "book": "平*",
@@ -6107,7 +6280,10 @@
       "SGA9",
       "FCS",
       "SGA15",
-      "HLA"
+      "HLA",
+      "FGS",
+      "LGS",
+      "AGS"
     ],
     "official_had": {
       "oddsType": "HAD",
@@ -6748,13 +6924,13 @@
       "source": "tipsme",
       "tipsme_id": 117262,
       "url": "https://tipsme.hk/match/117262/odds",
-      "last_updated": "2026-12-10T01:03:42.036279",
+      "last_updated": "2026-12-10T01:34:56.852749",
       "matched_line": null,
       "basis": null,
       "basis_note": "馬會未有可用讓球主盤",
       "consensus": null,
       "n_books": 0,
-      "lastUpdatedTime": "2026-12-10T01:03:42.036279",
+      "lastUpdatedTime": "2026-12-10T01:34:56.852749",
       "books_same_line": []
     },
     "label_home": null,
@@ -7171,7 +7347,7 @@
       "source": "tipsme",
       "tipsme_id": 117266,
       "url": "https://tipsme.hk/match/117266/odds",
-      "last_updated": "2026-12-10T01:19:19.417704",
+      "last_updated": "2026-12-10T01:36:49.983088",
       "matched_line": "半/一",
       "basis": {
         "book": "平*",
@@ -7186,7 +7362,7 @@
         "median_home": 0.97,
         "median_away": 0.88,
         "min_home": 0.91,
-        "max_home": 1.03,
+        "max_home": 1.02,
         "min_away": 0.73,
         "max_away": 0.92,
         "books": [
@@ -7229,8 +7405,8 @@
             "book": "利*",
             "line": "半/一",
             "line_value": -0.75,
-            "home": 1.03,
-            "away": 0.87
+            "home": 1.02,
+            "away": 0.88
           },
           {
             "book": "威*",
@@ -7258,7 +7434,7 @@
             "line": "半/一",
             "line_value": -0.75,
             "home": 0.98,
-            "away": 0.85
+            "away": 0.86
           },
           {
             "book": "澳*",
@@ -7277,7 +7453,7 @@
         ]
       },
       "n_books": 12,
-      "lastUpdatedTime": "2026-12-10T01:19:19.417704",
+      "lastUpdatedTime": "2026-12-10T01:36:49.983088",
       "books_same_line": [
         {
           "book": "澳*",
@@ -7312,7 +7488,7 @@
           "line": "半/一",
           "line_value": -0.75,
           "home": 0.98,
-          "away": 0.85
+          "away": 0.86
         },
         {
           "book": "偉*",
@@ -7339,8 +7515,8 @@
           "book": "利*",
           "line": "半/一",
           "line_value": -0.75,
-          "home": 1.03,
-          "away": 0.87
+          "home": 1.02,
+          "away": 0.88
         },
         {
           "book": "盈*",
@@ -7463,7 +7639,7 @@
       "source": "tipsme",
       "tipsme_id": 117265,
       "url": "https://tipsme.hk/match/117265/odds",
-      "last_updated": "2026-12-10T00:32:11.924178",
+      "last_updated": "2026-12-10T01:36:40.741388",
       "matched_line": "受平/半",
       "basis": {
         "book": "平*",
@@ -7476,9 +7652,9 @@
       "consensus": {
         "n_books": 13,
         "median_home": 0.95,
-        "median_away": 0.9,
+        "median_away": 0.91,
         "min_home": 0.85,
-        "max_home": 1.0,
+        "max_home": 0.99,
         "min_away": 0.85,
         "max_away": 0.93,
         "books": [
@@ -7486,8 +7662,8 @@
             "book": "12*",
             "line": "受平/半",
             "line_value": 0.25,
-            "home": 0.98,
-            "away": 0.9
+            "home": 0.97,
+            "away": 0.91
           },
           {
             "book": "18*",
@@ -7528,8 +7704,8 @@
             "book": "利*",
             "line": "受平/半",
             "line_value": 0.25,
-            "home": 1.0,
-            "away": 0.9
+            "home": 0.99,
+            "away": 0.91
           },
           {
             "book": "威*",
@@ -7549,15 +7725,15 @@
             "book": "明*",
             "line": "受平/半",
             "line_value": 0.25,
-            "home": 0.98,
-            "away": 0.9
+            "home": 0.97,
+            "away": 0.91
           },
           {
             "book": "易*",
             "line": "受平/半",
             "line_value": 0.25,
-            "home": 0.96,
-            "away": 0.88
+            "home": 0.95,
+            "away": 0.89
           },
           {
             "book": "澳*",
@@ -7569,7 +7745,7 @@
         ]
       },
       "n_books": 13,
-      "lastUpdatedTime": "2026-12-10T00:32:11.924178",
+      "lastUpdatedTime": "2026-12-10T01:36:40.741388",
       "books_same_line": [
         {
           "book": "澳*",
@@ -7603,8 +7779,8 @@
           "book": "易*",
           "line": "受平/半",
           "line_value": 0.25,
-          "home": 0.96,
-          "away": 0.88
+          "home": 0.95,
+          "away": 0.89
         },
         {
           "book": "偉*",
@@ -7617,22 +7793,22 @@
           "book": "明*",
           "line": "受平/半",
           "line_value": 0.25,
-          "home": 0.98,
-          "away": 0.9
+          "home": 0.97,
+          "away": 0.91
         },
         {
           "book": "12*",
           "line": "受平/半",
           "line_value": 0.25,
-          "home": 0.98,
-          "away": 0.9
+          "home": 0.97,
+          "away": 0.91
         },
         {
           "book": "利*",
           "line": "受平/半",
           "line_value": 0.25,
-          "home": 1.0,
-          "away": 0.9
+          "home": 0.99,
+          "away": 0.91
         },
         {
           "book": "盈*",
@@ -7748,13 +7924,13 @@
       "source": "tipsme",
       "tipsme_id": 117263,
       "url": "https://tipsme.hk/match/117263/odds",
-      "last_updated": "2026-12-09T23:46:52.759164",
+      "last_updated": "2026-12-10T01:28:36.312472",
       "matched_line": null,
       "basis": null,
       "basis_note": "馬會未有可用讓球主盤",
       "consensus": null,
       "n_books": 0,
-      "lastUpdatedTime": "2026-12-09T23:46:52.759164",
+      "lastUpdatedTime": "2026-12-10T01:28:36.312472",
       "books_same_line": []
     },
     "label_home": null,
@@ -7912,13 +8088,13 @@
       "source": "tipsme",
       "tipsme_id": 117286,
       "url": "https://tipsme.hk/match/117286/odds",
-      "last_updated": "2026-12-10T00:29:26.128973",
+      "last_updated": "2026-12-10T01:26:45.515762",
       "matched_line": null,
       "basis": null,
       "basis_note": "馬會未有可用讓球主盤",
       "consensus": null,
       "n_books": 0,
-      "lastUpdatedTime": "2026-12-10T00:29:26.128973",
+      "lastUpdatedTime": "2026-12-10T01:26:45.515762",
       "books_same_line": []
     },
     "label_home": null,
@@ -7993,13 +8169,13 @@
       "source": "tipsme",
       "tipsme_id": 117288,
       "url": "https://tipsme.hk/match/117288/odds",
-      "last_updated": "2026-12-10T01:00:05.17168",
+      "last_updated": "2026-12-10T01:24:12.780868",
       "matched_line": null,
       "basis": null,
       "basis_note": "馬會未有可用讓球主盤",
       "consensus": null,
       "n_books": 0,
-      "lastUpdatedTime": "2026-12-10T01:00:05.17168",
+      "lastUpdatedTime": "2026-12-10T01:24:12.780868",
       "books_same_line": []
     },
     "label_home": null,
@@ -8317,13 +8493,13 @@
       "source": "tipsme",
       "tipsme_id": 117292,
       "url": "https://tipsme.hk/match/117292/odds",
-      "last_updated": "2026-12-10T01:10:23.642593",
+      "last_updated": "2026-12-10T01:32:08.754441",
       "matched_line": null,
       "basis": null,
       "basis_note": "馬會未有可用讓球主盤",
       "consensus": null,
       "n_books": 0,
-      "lastUpdatedTime": "2026-12-10T01:10:23.642593",
+      "lastUpdatedTime": "2026-12-10T01:32:08.754441",
       "books_same_line": []
     },
     "label_home": null,
@@ -8479,13 +8655,13 @@
       "source": "tipsme",
       "tipsme_id": 117290,
       "url": "https://tipsme.hk/match/117290/odds",
-      "last_updated": "2026-12-10T01:17:26.043521",
+      "last_updated": "2026-12-10T01:34:40.736974",
       "matched_line": null,
       "basis": null,
       "basis_note": "馬會未有可用讓球主盤",
       "consensus": null,
       "n_books": 0,
-      "lastUpdatedTime": "2026-12-10T01:17:26.043521",
+      "lastUpdatedTime": "2026-12-10T01:34:40.736974",
       "books_same_line": []
     },
     "label_home": null,
@@ -8594,7 +8770,7 @@
       "source": "tipsme",
       "tipsme_id": 117304,
       "url": "https://tipsme.hk/match/117304/odds",
-      "last_updated": "2026-12-10T00:30:07.53147",
+      "last_updated": "2026-12-10T01:36:36.46405",
       "matched_line": "受一球",
       "basis": {
         "book": "平*",
@@ -8608,9 +8784,9 @@
         "n_books": 9,
         "median_home": 0.81,
         "median_away": 0.98,
-        "min_home": 0.8,
+        "min_home": 0.81,
         "max_home": 0.88,
-        "min_away": 0.92,
+        "min_away": 0.93,
         "max_away": 1.02,
         "books": [
           {
@@ -8624,8 +8800,8 @@
             "book": "18*",
             "line": "受一球",
             "line_value": 1.0,
-            "home": 0.8,
-            "away": 0.92
+            "home": 0.81,
+            "away": 0.93
           },
           {
             "book": "36*",
@@ -8679,7 +8855,7 @@
         ]
       },
       "n_books": 9,
-      "lastUpdatedTime": "2026-12-10T00:30:07.53147",
+      "lastUpdatedTime": "2026-12-10T01:36:36.46405",
       "books_same_line": [
         {
           "book": "Crow*",
@@ -8734,8 +8910,8 @@
           "book": "18*",
           "line": "受一球",
           "line_value": 1.0,
-          "home": 0.8,
-          "away": 0.92
+          "home": 0.81,
+          "away": 0.93
         },
         {
           "book": "平*",
@@ -8830,13 +9006,13 @@
       "source": "tipsme",
       "tipsme_id": 117274,
       "url": "https://tipsme.hk/match/117274/odds",
-      "last_updated": "2026-12-10T00:53:54.924603",
+      "last_updated": "2026-12-10T01:33:25.006189",
       "matched_line": null,
       "basis": null,
       "basis_note": "馬會未有可用讓球主盤",
       "consensus": null,
       "n_books": 0,
-      "lastUpdatedTime": "2026-12-10T00:53:54.924603",
+      "lastUpdatedTime": "2026-12-10T01:33:25.006189",
       "books_same_line": []
     },
     "label_home": null,
@@ -8913,13 +9089,13 @@
       "source": "tipsme",
       "tipsme_id": 117271,
       "url": "https://tipsme.hk/match/117271/odds",
-      "last_updated": "2026-12-10T00:49:00.572707",
+      "last_updated": "2026-12-10T01:33:11.750993",
       "matched_line": null,
       "basis": null,
       "basis_note": "馬會未有可用讓球主盤",
       "consensus": null,
       "n_books": 0,
-      "lastUpdatedTime": "2026-12-10T00:49:00.572707",
+      "lastUpdatedTime": "2026-12-10T01:33:11.750993",
       "books_same_line": []
     },
     "label_home": null,
@@ -9063,7 +9239,10 @@
       "SGA16",
       "SGA1",
       "TTG",
-      "SGA20"
+      "SGA20",
+      "FGS",
+      "AGS",
+      "LGS"
     ],
     "official_had": {
       "oddsType": "HAD",
@@ -9113,7 +9292,7 @@
       "source": "tipsme",
       "tipsme_id": 117267,
       "url": "https://tipsme.hk/match/117267/odds",
-      "last_updated": "2026-12-10T01:02:22.989729",
+      "last_updated": "2026-12-10T01:29:48.887158",
       "matched_line": "一",
       "basis": {
         "book": "外圍中位",
@@ -9155,7 +9334,7 @@
         ]
       },
       "n_books": 3,
-      "lastUpdatedTime": "2026-12-10T01:02:22.989729",
+      "lastUpdatedTime": "2026-12-10T01:29:48.887158",
       "books_same_line": [
         {
           "book": "明*",
@@ -9264,13 +9443,13 @@
       "source": "tipsme",
       "tipsme_id": 117270,
       "url": "https://tipsme.hk/match/117270/odds",
-      "last_updated": "2026-12-10T01:06:24.059759",
+      "last_updated": "2026-12-10T01:31:48.959919",
       "matched_line": null,
       "basis": null,
       "basis_note": "馬會未有可用讓球主盤",
       "consensus": null,
       "n_books": 0,
-      "lastUpdatedTime": "2026-12-10T01:06:24.059759",
+      "lastUpdatedTime": "2026-12-10T01:31:48.959919",
       "books_same_line": []
     },
     "label_home": null,
@@ -9338,7 +9517,10 @@
       "SGA5",
       "FCH",
       "SGA9",
-      "SGA1"
+      "SGA1",
+      "FGS",
+      "AGS",
+      "LGS"
     ],
     "official_had": {
       "oddsType": "HAD",
@@ -9388,14 +9570,14 @@
       "source": "tipsme",
       "tipsme_id": 117268,
       "url": "https://tipsme.hk/match/117268/odds",
-      "last_updated": "2026-12-10T01:06:22.36166",
+      "last_updated": "2026-12-10T01:31:44.727517",
       "matched_line": "半/一",
       "basis": {
         "book": "平*",
         "line": "半/一",
         "line_value": -0.75,
-        "home": 0.98,
-        "away": 0.93
+        "home": 0.99,
+        "away": 0.92
       },
       "basis_note": "同一盤口的平*（平博／Pinnacle，Tipsme 轉寫）最新水位",
       "consensus": {
@@ -9405,14 +9587,14 @@
         "min_home": 0.91,
         "max_home": 1.04,
         "min_away": 0.8,
-        "max_away": 0.93,
+        "max_away": 0.92,
         "books": [
           {
             "book": "12*",
             "line": "半/一",
             "line_value": -0.75,
-            "home": 0.98,
-            "away": 0.9
+            "home": 0.99,
+            "away": 0.89
           },
           {
             "book": "18*",
@@ -9432,8 +9614,8 @@
             "book": "36*",
             "line": "半/一",
             "line_value": -0.75,
-            "home": 0.95,
-            "away": 0.9
+            "home": 0.98,
+            "away": 0.88
           },
           {
             "book": "Crow*",
@@ -9467,15 +9649,15 @@
             "book": "平*",
             "line": "半/一",
             "line_value": -0.75,
-            "home": 0.98,
-            "away": 0.93
+            "home": 0.99,
+            "away": 0.92
           },
           {
             "book": "明*",
             "line": "半/一",
             "line_value": -0.75,
-            "home": 0.98,
-            "away": 0.9
+            "home": 0.99,
+            "away": 0.89
           },
           {
             "book": "易*",
@@ -9494,7 +9676,7 @@
         ]
       },
       "n_books": 13,
-      "lastUpdatedTime": "2026-12-10T01:06:22.36166",
+      "lastUpdatedTime": "2026-12-10T01:31:44.727517",
       "books_same_line": [
         {
           "book": "澳*",
@@ -9514,8 +9696,8 @@
           "book": "36*",
           "line": "半/一",
           "line_value": -0.75,
-          "home": 0.95,
-          "away": 0.9
+          "home": 0.98,
+          "away": 0.88
         },
         {
           "book": "威*",
@@ -9542,15 +9724,15 @@
           "book": "明*",
           "line": "半/一",
           "line_value": -0.75,
-          "home": 0.98,
-          "away": 0.9
+          "home": 0.99,
+          "away": 0.89
         },
         {
           "book": "12*",
           "line": "半/一",
           "line_value": -0.75,
-          "home": 0.98,
-          "away": 0.9
+          "home": 0.99,
+          "away": 0.89
         },
         {
           "book": "利*",
@@ -9577,8 +9759,8 @@
           "book": "平*",
           "line": "半/一",
           "line_value": -0.75,
-          "home": 0.98,
-          "away": 0.93
+          "home": 0.99,
+          "away": 0.92
         },
         {
           "book": "1x*",
@@ -9592,14 +9774,14 @@
     "label_home": {
       "label": "低水",
       "hk_water": 0.9,
-      "market_water": 0.98,
-      "diff": -0.08
+      "market_water": 0.99,
+      "diff": -0.09
     },
     "label_away": {
       "label": "低水",
       "hk_water": 0.86,
-      "market_water": 0.93,
-      "diff": -0.07
+      "market_water": 0.92,
+      "diff": -0.06
     },
     "notes": [],
     "market_basis": "同一盤口的平*（平博／Pinnacle，Tipsme 轉寫）最新水位"
@@ -9658,7 +9840,10 @@
       "TTG",
       "SGA1",
       "FLH",
-      "SGA13"
+      "SGA13",
+      "LGS",
+      "FGS",
+      "AGS"
     ],
     "official_had": {
       "oddsType": "HAD",
@@ -9708,7 +9893,7 @@
       "source": "tipsme",
       "tipsme_id": 117269,
       "url": "https://tipsme.hk/match/117269/odds",
-      "last_updated": "2026-12-10T01:17:54.055531",
+      "last_updated": "2026-12-10T01:22:46.680311",
       "matched_line": "球半/兩",
       "basis": {
         "book": "平*",
@@ -9800,7 +9985,7 @@
         ]
       },
       "n_books": 10,
-      "lastUpdatedTime": "2026-12-10T01:17:54.055531",
+      "lastUpdatedTime": "2026-12-10T01:22:46.680311",
       "books_same_line": [
         {
           "book": "澳*",
@@ -9972,7 +10157,7 @@
       "source": "tipsme",
       "tipsme_id": 117273,
       "url": "https://tipsme.hk/match/117273/odds",
-      "last_updated": "2026-12-10T01:19:52.818626",
+      "last_updated": "2026-12-10T01:31:53.821723",
       "matched_line": "平/半",
       "basis": {
         "book": "平*",
@@ -10078,7 +10263,7 @@
         ]
       },
       "n_books": 13,
-      "lastUpdatedTime": "2026-12-10T01:19:52.818626",
+      "lastUpdatedTime": "2026-12-10T01:31:53.821723",
       "books_same_line": [
         {
           "book": "澳*",
@@ -10635,13 +10820,13 @@
       "source": "tipsme",
       "tipsme_id": 117300,
       "url": "https://tipsme.hk/match/117300/odds",
-      "last_updated": "2026-12-10T00:22:36.747281",
+      "last_updated": "2026-12-10T01:35:21.417407",
       "matched_line": null,
       "basis": null,
       "basis_note": "馬會未有可用讓球主盤",
       "consensus": null,
       "n_books": 0,
-      "lastUpdatedTime": "2026-12-10T00:22:36.747281",
+      "lastUpdatedTime": "2026-12-10T01:35:21.417407",
       "books_same_line": []
     },
     "label_home": null,
@@ -10730,7 +10915,7 @@
       "source": "tipsme",
       "tipsme_id": 117299,
       "url": "https://tipsme.hk/match/117299/odds",
-      "last_updated": "2026-12-10T01:09:57.14164",
+      "last_updated": "2026-12-10T01:36:45.352282",
       "matched_line": "受平/半",
       "basis": {
         "book": "外圍中位",
@@ -10765,7 +10950,7 @@
         ]
       },
       "n_books": 2,
-      "lastUpdatedTime": "2026-12-10T01:09:57.14164",
+      "lastUpdatedTime": "2026-12-10T01:36:45.352282",
       "books_same_line": [
         {
           "book": "易*",
@@ -10865,13 +11050,13 @@
       "source": "tipsme",
       "tipsme_id": 117297,
       "url": "https://tipsme.hk/match/117297/odds",
-      "last_updated": "2026-12-09T23:57:43.504253",
+      "last_updated": "2026-12-10T01:31:15.964028",
       "matched_line": null,
       "basis": null,
       "basis_note": "馬會未有可用讓球主盤",
       "consensus": null,
       "n_books": 0,
-      "lastUpdatedTime": "2026-12-09T23:57:43.504253",
+      "lastUpdatedTime": "2026-12-10T01:31:15.964028",
       "books_same_line": []
     },
     "label_home": null,
@@ -10919,7 +11104,30 @@
       "FCS",
       "CHD",
       "CFA",
-      "CRS"
+      "CRS",
+      "SGA16",
+      "SGA15",
+      "SGA20",
+      "SGA1",
+      "SGA17",
+      "SGA12",
+      "SGA11",
+      "SGA7",
+      "SGA2",
+      "SGA6",
+      "SGA3",
+      "SGA5",
+      "SGA8",
+      "SGA10",
+      "SGA9",
+      "SGA4",
+      "SGA18",
+      "SGA13",
+      "SGA14",
+      "SGA19",
+      "FGS",
+      "AGS",
+      "LGS"
     ],
     "official_had": {
       "oddsType": "HAD",
@@ -11351,13 +11559,13 @@
       "source": "tipsme",
       "tipsme_id": 117295,
       "url": "https://tipsme.hk/match/117295/odds",
-      "last_updated": "2026-12-10T01:20:27.695332",
+      "last_updated": "2026-12-10T01:21:46.755644",
       "matched_line": null,
       "basis": null,
       "basis_note": "馬會未有可用讓球主盤",
       "consensus": null,
       "n_books": 0,
-      "lastUpdatedTime": "2026-12-10T01:20:27.695332",
+      "lastUpdatedTime": "2026-12-10T01:21:46.755644",
       "books_same_line": []
     },
     "label_home": null,
@@ -11432,13 +11640,13 @@
       "source": "tipsme",
       "tipsme_id": 117278,
       "url": "https://tipsme.hk/match/117278/odds",
-      "last_updated": "2026-12-10T01:19:15.422128",
+      "last_updated": "2026-12-10T01:26:36.167474",
       "matched_line": null,
       "basis": null,
       "basis_note": "馬會未有可用讓球主盤",
       "consensus": null,
       "n_books": 0,
-      "lastUpdatedTime": "2026-12-10T01:19:15.422128",
+      "lastUpdatedTime": "2026-12-10T01:26:36.167474",
       "books_same_line": []
     },
     "label_home": null,
@@ -11480,7 +11688,10 @@
       "HLH",
       "FTS",
       "TTG",
-      "HFT"
+      "HFT",
+      "FGS",
+      "AGS",
+      "LGS"
     ],
     "official_had": {
       "oddsType": "HAD",
@@ -11530,7 +11741,7 @@
       "source": "tipsme",
       "tipsme_id": 117277,
       "url": "https://tipsme.hk/match/117277/odds",
-      "last_updated": "2026-12-10T00:43:46.197879",
+      "last_updated": "2026-12-10T01:28:23.345081",
       "matched_line": "半/一",
       "basis": {
         "book": "平*",
@@ -11622,7 +11833,7 @@
         ]
       },
       "n_books": 10,
-      "lastUpdatedTime": "2026-12-10T00:43:46.197879",
+      "lastUpdatedTime": "2026-12-10T01:28:23.345081",
       "books_same_line": [
         {
           "book": "澳*",
@@ -11849,7 +12060,10 @@
       "HLH",
       "CHL",
       "FCS",
-      "CHH"
+      "CHH",
+      "LGS",
+      "AGS",
+      "FGS"
     ],
     "official_had": {
       "oddsType": "HAD",
