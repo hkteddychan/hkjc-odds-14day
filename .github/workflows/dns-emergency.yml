@@ -40,7 +40,7 @@ jobs:
           EOF
           if [ "$MODE" = "restore" ]; then
             echo "== restore missing records =="
-            for pair in "model 192.9.242.154" "infisical 192.9.242.154"; do
+            for pair in "model 192.9.242.154" "infisical 192.9.242.154" "ntfy 192.9.242.154"; do
               set -- $pair
               name=$1; ip=$2
               existing=$(python3 -c "
