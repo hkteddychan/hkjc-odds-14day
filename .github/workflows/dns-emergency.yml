@@ -25,7 +25,8 @@ jobs:
         run: |
           set -u
           ZONE=063cef74981d0a582fc84732acffcd53
-          api() { curl -s -m 25 -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" "$@"; }
+          ACC=f5ad1a2b472cbd72f366765240cc5bac
+          api() { curl -s -m 25 -H "Authorization: Bearer ${CF_TOKEN}" -H "Content-Type: application/json" "$@"; }
           echo "== token verify =="
           api "https://api.cloudflare.com/client/v4/user/tokens/verify" | head -c 400; echo
           echo "== list records =="
@@ -36,21 +37,44 @@ jobs:
           print('success:', d.get('success'))
           for e in (d.get('errors') or [])[:3]: print('ERR', e.get('code'), e.get('message'))
           for r in (d.get('result') or []):
-              print(r.get('type'), r.get('name'), '->', r.get('content'), 'proxied=', r.get('proxied'), 'ttl=', r.get('ttl'))
+              print(r.get('type'), r.get('name'), '->', r.get('content'), 'proxied=', r.get('proxied'), 'ttl=', r.get('ttl'), 'id=', r.get('id'))
           EOF
           if [ "$MODE" = "restore" ]; then
-            echo "== restore missing records =="
-            for pair in "model 192.9.242.154" "infisical 192.9.242.154" "ntfy 192.9.242.154"; do
-              set -- $pair
-              name=$1; ip=$2
-              existing=$(python3 -c "
+            echo "== remove workers custom domain for model.tedton.hk =="
+            api "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/domains" > /tmp/domains.json
+            python3 - <<'EOF' > /tmp/modeldomain.txt
           import json
-          d=json.load(open('/tmp/recs.json'))
-          print(1 if any(r['name']=='$name.tedton.hk' for r in (d.get('result') or [])) else 0)
-          ")
-              if [ "$existing" = "1" ]; then echo "$name.tedton.hk already exists, skip"; continue; fi
-              echo "-- creating $name.tedton.hk A $ip"
-              api -X POST "https://api.cloudflare.com/client/v4/zones/$ZONE/dns_records" \
-                -d "{\"type\":\"A\",\"name\":\"$name.tedton.hk\",\"content\":\"$ip\",\"ttl\":1,\"proxied\":true}" | head -c 500; echo
-            done
+          d=json.load(open('/tmp/domains.json'))
+          for e in (d.get('result') or []):
+              if e.get('hostname')=='model.tedton.hk':
+                  print(e.get('id'))
+          EOF
+          MD=$(cat /tmp/modeldomain.txt | head -1)
+          if [ -n "$MD" ]; then
+            echo "-- deleting workers domain id=$MD"
+            api -X DELETE "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/domains/$MD" | head -c 300; echo
+          else
+            echo "-- no workers custom domain found for model.tedton.hk"
           fi
+          echo "== restore missing A records =="
+          api "https://api.cloudflare.com/client/v4/zones/$ZONE/dns_records?per_page=200" > /tmp/recs2.json
+          for sub in model infisical ntfy dsa stock api email code bote; do
+            name="$sub.tedton.hk"
+            existing=$(python3 -c "
+          import json
+          d=json.load(open('/tmp/recs2.json'))
+          print(1 if any(r['name']=='$name' for r in (d.get('result') or [])) else 0)
+          ")
+            if [ "$existing" = "1" ]; then echo "$name already exists, skip"; continue; fi
+            echo "-- creating $name A 192.9.242.154"
+            api -X POST "https://api.cloudflare.com/client/v4/zones/$ZONE/dns_records" \
+              -d "{\"type\":\"A\",\"name\":\"$name\",\"content\":\"192.9.242.154\",\"ttl\":1,\"proxied\":true}" | head -c 400; echo
+          done
+          echo "== final records =="
+          api "https://api.cloudflare.com/client/v4/zones/$ZONE/dns_records?per_page=200" > /tmp/recs3.json
+          python3 - <<'EOF'
+          import json
+          d=json.load(open('/tmp/recs3.json'))
+          for r in (d.get('result') or []):
+              print(r.get('type'), r.get('name'), '->', r.get('content'), 'proxied=', r.get('proxied'))
+          EOF
