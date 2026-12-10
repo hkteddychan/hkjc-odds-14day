@@ -1,10 +1,10 @@
 {
-  "meeting_id": "2026-12-10_L46F59F6C",
+  "meeting_id": "2026-12-11_L9BAA09D1",
   "summary": {
-    "meeting_id": "2026-12-10_L46F59F6C",
-    "generated_at": "2026-12-10T01:38:33+08:00",
-    "matches": 3,
-    "settled_matches": 6,
+    "meeting_id": "2026-12-11_L9BAA09D1",
+    "generated_at": "2026-12-11T03:17:10+08:00",
+    "matches": 18,
+    "settled_matches": 18,
     "smart_money": {
       "bets": 0,
       "wins": 0,
@@ -14,26 +14,82 @@
       "returned": 0,
       "pnl": 0,
       "roi_pct": null,
-      "picks": []
-    },
-    "false_favorites": {
-      "count": 2,
       "picks": [
         {
-          "race_id": "FB0321",
-          "match": "艾雷恩 vs 艾塔亞文",
-          "team": "艾雷恩",
+          "race_id": "FB0315",
+          "match": "般尼茅夫 vs 柏辛域陀尼亞",
+          "league": "歐霸盃",
+          "kickoff": "2026-12-11T04:00:00.000+08:00",
+          "side": "AWAY",
+          "team": "柏辛域陀尼亞",
+          "open_odds": 11.5,
+          "close_odds": 7.25,
+          "drop_pct": 36.96,
+          "price_rank": 3,
+          "won": false,
+          "settled": false,
+          "score": null,
+          "smart_money": true,
+          "smart_reason": "開賽前累積跌幅 37.0%",
+          "flat_pnl": null,
+          "reason": "開賽前累積跌幅 37.0%"
+        }
+      ]
+    },
+    "false_favorites": {
+      "count": 6,
+      "picks": [
+        {
+          "race_id": "FB0303",
+          "match": "安德列治 vs 賀芬咸",
+          "team": "安德列治",
           "side": "HOME",
-          "odds": 1.48,
+          "odds": 2.48,
           "score": "0-3",
           "price_rank": null
         },
         {
-          "race_id": "FB0331",
-          "match": "阿爾華達 vs 拿薩夫",
-          "team": "拿薩夫",
+          "race_id": "FB0308",
+          "match": "阿爾克馬爾 vs 格拉茨",
+          "team": "阿爾克馬爾",
+          "side": "HOME",
+          "odds": 1.27,
+          "score": "0-0",
+          "price_rank": null
+        },
+        {
+          "race_id": "FB0310",
+          "match": "雷恩 vs 薩格勒布戴拿模",
+          "team": "雷恩",
+          "side": "HOME",
+          "odds": 1.58,
+          "score": "0-1",
+          "price_rank": null
+        },
+        {
+          "race_id": "FB0313",
+          "match": "奧摩尼亞 vs 些路迪",
+          "team": "些路迪",
           "side": "AWAY",
-          "odds": 2.73,
+          "odds": 2.03,
+          "score": "2-1",
+          "price_rank": null
+        },
+        {
+          "race_id": "FB0314",
+          "match": "艾拉華特阿美尼亞 vs 奈梅亨",
+          "team": "奈梅亨",
+          "side": "AWAY",
+          "odds": 1.29,
+          "score": "2-1",
+          "price_rank": null
+        },
+        {
+          "race_id": "FB0330",
+          "match": "施捷 vs 奧林比亞高斯",
+          "team": "奧林比亞高斯",
+          "side": "AWAY",
+          "odds": 1.31,
           "score": "1-0",
           "price_rank": null
         }
@@ -51,8 +107,8 @@
       {
         "side": "HOME",
         "label": "主隊",
-        "bets": 3,
-        "wins": 1,
+        "bets": 9,
+        "wins": 3,
         "smart_bets": 0,
         "smart_wins": 0,
         "conversion_pct": null,
@@ -61,8 +117,8 @@
       {
         "side": "AWAY",
         "label": "客隊",
-        "bets": 3,
-        "wins": 1,
+        "bets": 9,
+        "wins": 3,
         "smart_bets": 0,
         "smart_wins": 0,
         "conversion_pct": null,
@@ -71,9 +127,9 @@
     ],
     "league_leaderboard": [
       {
-        "league": "亞冠2",
-        "bets": 6,
-        "wins": 2,
+        "league": "歐霸盃",
+        "bets": 18,
+        "wins": 6,
         "smart_bets": 0,
         "smart_wins": 0,
         "conversion_pct": null,
@@ -93,7 +149,7 @@
       {
         "band": "rank2_3",
         "label": "次熱（排 2–3）",
-        "bets": 2,
+        "bets": 4,
         "wins": 0,
         "win_rate_pct": 0.0,
         "home_wins": 0,
@@ -102,14 +158,14 @@
       {
         "band": "rank4plus",
         "label": "冷門（排 4 或之後）",
-        "bets": 4,
-        "wins": 2,
-        "win_rate_pct": 50.0,
-        "home_wins": 1,
-        "away_wins": 1
+        "bets": 14,
+        "wins": 6,
+        "win_rate_pct": 42.86,
+        "home_wins": 3,
+        "away_wins": 3
       }
     ]
   },
-  "narrative_zh": "【2026-12-10_L46F59F6C】共 3 場，已開賽 6 場。\n本場未見符合跌幅門檻的聰明錢訊號（或尚未有完整賠率時間序列）。\n大熱倒灶共 2 注（賠率 < 2.8）：\n・艾雷恩 vs 艾塔亞文｜艾雷恩 賠率 1.48，賽果 0-3。\n・阿爾華達 vs 拿薩夫｜拿薩夫 賠率 2.73，賽果 1-0。\n臨場起飛榜：主隊 聰明錢 0/0 注（轉化率 None%），整體勝率 33.33%。\n聯賽榜頭名：亞冠2，聰明錢 0/0 注，勝率 33.33%。\n檔位偏差：熱門（排頭 1） 0/0（—）；次熱（排 2–3） 0/2（0%）；冷門（排 4 或之後） 2/4（50%）。\n數據只作盤口分析參考，並非投注建議；請以馬會官方公布為準。",
-  "generated_at": "2026-12-10T01:38:33+08:00"
+  "narrative_zh": "【2026-12-11_L9BAA09D1】共 18 場，已開賽 18 場。\n本場未見符合跌幅門檻的聰明錢訊號（或尚未有完整賠率時間序列）。\n大熱倒灶共 6 注（賠率 < 2.8）：\n・安德列治 vs 賀芬咸｜安德列治 賠率 2.48，賽果 0-3。\n・阿爾克馬爾 vs 格拉茨｜阿爾克馬爾 賠率 1.27，賽果 0-0。\n・雷恩 vs 薩格勒布戴拿模｜雷恩 賠率 1.58，賽果 0-1。\n・奧摩尼亞 vs 些路迪｜些路迪 賠率 2.03，賽果 2-1。\n・艾拉華特阿美尼亞 vs 奈梅亨｜奈梅亨 賠率 1.29，賽果 2-1。\n臨場起飛榜：主隊 聰明錢 0/0 注（轉化率 None%），整體勝率 33.33%。\n聯賽榜頭名：歐霸盃，聰明錢 0/0 注，勝率 33.33%。\n檔位偏差：熱門（排頭 1） 0/0（—）；次熱（排 2–3） 0/4（0%）；冷門（排 4 或之後） 6/14（43%）。\n數據只作盤口分析參考，並非投注建議；請以馬會官方公布為準。",
+  "generated_at": "2026-12-11T03:17:10+08:00"
 }
