@@ -1,0 +1,106 @@
+{
+  "meeting_id": "2026-12-12_LCE650C03",
+  "summary": {
+    "meeting_id": "2026-12-12_LCE650C03",
+    "generated_at": "2026-12-12T04:31:15+08:00",
+    "matches": 8,
+    "settled_matches": 16,
+    "smart_money": {
+      "bets": 0,
+      "wins": 0,
+      "strike_rate_pct": null,
+      "flat_stake": 100.0,
+      "staked": 0,
+      "returned": 0,
+      "pnl": 0,
+      "roi_pct": null,
+      "picks": []
+    },
+    "false_favorites": {
+      "count": 1,
+      "picks": [
+        {
+          "race_id": "FB0363",
+          "match": "奧斯 vs FC燕豪芬",
+          "team": "FC燕豪芬",
+          "side": "AWAY",
+          "odds": 2.74,
+          "score": "1-0",
+          "price_rank": null
+        }
+      ]
+    },
+    "stealth_winners": {
+      "count": 0,
+      "picks": []
+    },
+    "drifters": {
+      "count": 0,
+      "picks": []
+    },
+    "side_leaderboard": [
+      {
+        "side": "HOME",
+        "label": "主隊",
+        "bets": 8,
+        "wins": 7,
+        "smart_bets": 0,
+        "smart_wins": 0,
+        "conversion_pct": null,
+        "win_rate_pct": 87.5
+      },
+      {
+        "side": "AWAY",
+        "label": "客隊",
+        "bets": 8,
+        "wins": 1,
+        "smart_bets": 0,
+        "smart_wins": 0,
+        "conversion_pct": null,
+        "win_rate_pct": 12.5
+      }
+    ],
+    "league_leaderboard": [
+      {
+        "league": "荷蘭乙組聯賽",
+        "bets": 16,
+        "wins": 8,
+        "smart_bets": 0,
+        "smart_wins": 0,
+        "conversion_pct": null,
+        "win_rate_pct": 50.0
+      }
+    ],
+    "bias_summary": [
+      {
+        "band": "rank1",
+        "label": "熱門（排頭 1）",
+        "bets": 0,
+        "wins": 0,
+        "win_rate_pct": null,
+        "home_wins": 0,
+        "away_wins": 0
+      },
+      {
+        "band": "rank2_3",
+        "label": "次熱（排 2–3）",
+        "bets": 0,
+        "wins": 0,
+        "win_rate_pct": null,
+        "home_wins": 0,
+        "away_wins": 0
+      },
+      {
+        "band": "rank4plus",
+        "label": "冷門（排 4 或之後）",
+        "bets": 16,
+        "wins": 8,
+        "win_rate_pct": 50.0,
+        "home_wins": 7,
+        "away_wins": 1
+      }
+    ]
+  },
+  "narrative_zh": "【2026-12-12_LCE650C03】共 8 場，已開賽 16 場。\n本場未見符合跌幅門檻的聰明錢訊號（或尚未有完整賠率時間序列）。\n大熱倒灶共 1 注（賠率 < 2.8）：\n・奧斯 vs FC燕豪芬｜FC燕豪芬 賠率 2.74，賽果 1-0。\n臨場起飛榜：主隊 聰明錢 0/0 注（轉化率 None%），整體勝率 87.5%。\n聯賽榜頭名：荷蘭乙組聯賽，聰明錢 0/0 注，勝率 50.0%。\n檔位偏差：熱門（排頭 1） 0/0（—）；次熱（排 2–3） 0/0（—）；冷門（排 4 或之後） 8/16（50%）。\n數據只作盤口分析參考，並非投注建議；請以馬會官方公布為準。",
+  "generated_at": "2026-12-12T04:31:15+08:00"
+}
