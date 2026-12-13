@@ -1,10 +1,10 @@
 {
-  "meeting_id": "2026-12-13_L1EEBBFFB",
+  "meeting_id": "2026-12-14_L4DEFD311",
   "summary": {
-    "meeting_id": "2026-12-13_L1EEBBFFB",
-    "generated_at": "2026-12-13T03:18:25+08:00",
-    "matches": 6,
-    "settled_matches": 2,
+    "meeting_id": "2026-12-14_L4DEFD311",
+    "generated_at": "2026-12-14T02:50:01+08:00",
+    "matches": 3,
+    "settled_matches": 4,
     "smart_money": {
       "bets": 0,
       "wins": 0,
@@ -17,8 +17,27 @@
       "picks": []
     },
     "false_favorites": {
-      "count": 0,
-      "picks": []
+      "count": 2,
+      "picks": [
+        {
+          "race_id": "FB0523",
+          "match": "科爾多瓦 vs 卡斯迪隆",
+          "team": "科爾多瓦",
+          "side": "HOME",
+          "odds": 2.58,
+          "score": "1-1",
+          "price_rank": null
+        },
+        {
+          "race_id": "FB0523",
+          "match": "科爾多瓦 vs 卡斯迪隆",
+          "team": "卡斯迪隆",
+          "side": "AWAY",
+          "odds": 2.18,
+          "score": "1-1",
+          "price_rank": null
+        }
+      ]
     },
     "stealth_winners": {
       "count": 0,
@@ -32,17 +51,17 @@
       {
         "side": "HOME",
         "label": "主隊",
-        "bets": 1,
+        "bets": 2,
         "wins": 1,
         "smart_bets": 0,
         "smart_wins": 0,
         "conversion_pct": null,
-        "win_rate_pct": 100.0
+        "win_rate_pct": 50.0
       },
       {
         "side": "AWAY",
         "label": "客隊",
-        "bets": 1,
+        "bets": 2,
         "wins": 0,
         "smart_bets": 0,
         "smart_wins": 0,
@@ -52,13 +71,13 @@
     ],
     "league_leaderboard": [
       {
-        "league": "荷蘭甲組聯賽",
-        "bets": 2,
+        "league": "西班牙乙組聯賽",
+        "bets": 4,
         "wins": 1,
         "smart_bets": 0,
         "smart_wins": 0,
         "conversion_pct": null,
-        "win_rate_pct": 50.0
+        "win_rate_pct": 25.0
       }
     ],
     "bias_summary": [
@@ -83,14 +102,14 @@
       {
         "band": "rank4plus",
         "label": "冷門（排 4 或之後）",
-        "bets": 2,
+        "bets": 4,
         "wins": 1,
-        "win_rate_pct": 50.0,
+        "win_rate_pct": 25.0,
         "home_wins": 1,
         "away_wins": 0
       }
     ]
   },
-  "narrative_zh": "【2026-12-13_L1EEBBFFB】共 6 場，已開賽 2 場。\n本場未見符合跌幅門檻的聰明錢訊號（或尚未有完整賠率時間序列）。\n沒有低於 2.8 倍的大熱倒灶。\n臨場起飛榜：主隊 聰明錢 0/0 注（轉化率 None%），整體勝率 100.0%。\n聯賽榜頭名：荷蘭甲組聯賽，聰明錢 0/0 注，勝率 50.0%。\n檔位偏差：熱門（排頭 1） 0/0（—）；次熱（排 2–3） 0/0（—）；冷門（排 4 或之後） 1/2（50%）。\n數據只作盤口分析參考，並非投注建議；請以馬會官方公布為準。",
-  "generated_at": "2026-12-13T03:18:25+08:00"
+  "narrative_zh": "【2026-12-14_L4DEFD311】共 3 場，已開賽 4 場。\n本場未見符合跌幅門檻的聰明錢訊號（或尚未有完整賠率時間序列）。\n大熱倒灶共 2 注（賠率 < 2.8）：\n・科爾多瓦 vs 卡斯迪隆｜科爾多瓦 賠率 2.58，賽果 1-1。\n・科爾多瓦 vs 卡斯迪隆｜卡斯迪隆 賠率 2.18，賽果 1-1。\n臨場起飛榜：主隊 聰明錢 0/0 注（轉化率 None%），整體勝率 50.0%。\n聯賽榜頭名：西班牙乙組聯賽，聰明錢 0/0 注，勝率 25.0%。\n檔位偏差：熱門（排頭 1） 0/0（—）；次熱（排 2–3） 0/0（—）；冷門（排 4 或之後） 1/4（25%）。\n數據只作盤口分析參考，並非投注建議；請以馬會官方公布為準。",
+  "generated_at": "2026-12-14T02:50:01+08:00"
 }
