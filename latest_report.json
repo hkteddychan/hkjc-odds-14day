@@ -1,10 +1,10 @@
 {
-  "meeting_id": "2026-12-18_L0D9BA6E1",
+  "meeting_id": "2026-12-16_LD7570CC5",
   "summary": {
-    "meeting_id": "2026-12-18_L0D9BA6E1",
-    "generated_at": "2026-12-16T08:01:40+08:00",
-    "matches": 14,
-    "settled_matches": 0,
+    "meeting_id": "2026-12-16_LD7570CC5",
+    "generated_at": "2026-12-16T23:04:34+08:00",
+    "matches": 2,
+    "settled_matches": 4,
     "smart_money": {
       "bets": 0,
       "wins": 0,
@@ -17,8 +17,27 @@
       "picks": []
     },
     "false_favorites": {
-      "count": 0,
-      "picks": []
+      "count": 2,
+      "picks": [
+        {
+          "race_id": "FB0650",
+          "match": "艾法特 vs 艾科魯特",
+          "team": "艾科魯特",
+          "side": "AWAY",
+          "odds": 2.4,
+          "score": "0-0",
+          "price_rank": 1
+        },
+        {
+          "race_id": "FB0638",
+          "match": "艾沙比 vs 尼奧姆SC",
+          "team": "艾沙比",
+          "side": "HOME",
+          "odds": 2.12,
+          "score": "0-0",
+          "price_rank": 1
+        }
+      ]
     },
     "stealth_winners": {
       "count": 0,
@@ -28,24 +47,55 @@
       "count": 0,
       "picks": []
     },
-    "side_leaderboard": [],
-    "league_leaderboard": [],
+    "side_leaderboard": [
+      {
+        "side": "HOME",
+        "label": "主隊",
+        "bets": 2,
+        "wins": 0,
+        "smart_bets": 0,
+        "smart_wins": 0,
+        "conversion_pct": null,
+        "win_rate_pct": 0.0
+      },
+      {
+        "side": "AWAY",
+        "label": "客隊",
+        "bets": 2,
+        "wins": 0,
+        "smart_bets": 0,
+        "smart_wins": 0,
+        "conversion_pct": null,
+        "win_rate_pct": 0.0
+      }
+    ],
+    "league_leaderboard": [
+      {
+        "league": "沙特職業聯賽",
+        "bets": 4,
+        "wins": 0,
+        "smart_bets": 0,
+        "smart_wins": 0,
+        "conversion_pct": null,
+        "win_rate_pct": 0.0
+      }
+    ],
     "bias_summary": [
       {
         "band": "rank1",
         "label": "熱門（排頭 1）",
-        "bets": 0,
+        "bets": 2,
         "wins": 0,
-        "win_rate_pct": null,
+        "win_rate_pct": 0.0,
         "home_wins": 0,
         "away_wins": 0
       },
       {
         "band": "rank2_3",
         "label": "次熱（排 2–3）",
-        "bets": 0,
+        "bets": 2,
         "wins": 0,
-        "win_rate_pct": null,
+        "win_rate_pct": 0.0,
         "home_wins": 0,
         "away_wins": 0
       },
@@ -60,6 +110,6 @@
       }
     ]
   },
-  "narrative_zh": "【2026-12-18_L0D9BA6E1】共 14 場，已開賽 0 場。\n本場未見符合跌幅門檻的聰明錢訊號（或尚未有完整賠率時間序列）。\n沒有低於 2.8 倍的大熱倒灶。\n檔位偏差：熱門（排頭 1） 0/0（—）；次熱（排 2–3） 0/0（—）；冷門（排 4 或之後） 0/0（—）。\n數據只作盤口分析參考，並非投注建議；請以馬會官方公布為準。",
-  "generated_at": "2026-12-16T08:01:40+08:00"
+  "narrative_zh": "【2026-12-16_LD7570CC5】共 2 場，已開賽 4 場。\n本場未見符合跌幅門檻的聰明錢訊號（或尚未有完整賠率時間序列）。\n大熱倒灶共 2 注（賠率 < 2.8）：\n・艾法特 vs 艾科魯特｜艾科魯特 賠率 2.4，賽果 0-0。\n・艾沙比 vs 尼奧姆SC｜艾沙比 賠率 2.12，賽果 0-0。\n臨場起飛榜：主隊 聰明錢 0/0 注（轉化率 None%），整體勝率 0.0%。\n聯賽榜頭名：沙特職業聯賽，聰明錢 0/0 注，勝率 0.0%。\n檔位偏差：熱門（排頭 1） 0/2（0%）；次熱（排 2–3） 0/2（0%）；冷門（排 4 或之後） 0/0（—）。\n數據只作盤口分析參考，並非投注建議；請以馬會官方公布為準。",
+  "generated_at": "2026-12-16T23:04:34+08:00"
 }
