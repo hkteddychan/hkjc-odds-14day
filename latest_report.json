@@ -1,24 +1,82 @@
 {
-  "meeting_id": "2026-12-26_L89A76F59",
+  "meeting_id": "2026-12-23_LC09E27F4",
   "summary": {
-    "meeting_id": "2026-12-26_L89A76F59",
-    "generated_at": "2026-12-22T18:59:35+08:00",
+    "meeting_id": "2026-12-23_LC09E27F4",
+    "generated_at": "2026-12-23T19:09:58+08:00",
     "matches": 4,
-    "settled_matches": 0,
+    "settled_matches": 8,
     "smart_money": {
-      "bets": 0,
-      "wins": 0,
-      "strike_rate_pct": null,
+      "bets": 2,
+      "wins": 2,
+      "strike_rate_pct": 100.0,
       "flat_stake": 100.0,
-      "staked": 0,
-      "returned": 0,
-      "pnl": 0,
-      "roi_pct": null,
-      "picks": []
+      "staked": 246.0,
+      "returned": 246.0,
+      "pnl": 0.0,
+      "roi_pct": 0.0,
+      "picks": [
+        {
+          "race_id": "FB0880",
+          "match": "廣島三箭 vs 大阪飛腳",
+          "league": "日本天皇盃",
+          "kickoff": "2026-12-23T17:30:00.000+08:00",
+          "side": "AWAY",
+          "team": "大阪飛腳",
+          "open_odds": 4.4,
+          "close_odds": 1.46,
+          "drop_pct": 66.82,
+          "price_rank": 1,
+          "won": true,
+          "settled": true,
+          "score": "0-1",
+          "smart_money": true,
+          "smart_reason": "開賽前累積跌幅 66.8%",
+          "flat_pnl": 46.0,
+          "reason": "開賽前累積跌幅 66.8%"
+        },
+        {
+          "race_id": "FB0881",
+          "match": "町田澤維亞 vs 柏雷素爾",
+          "league": "日本天皇盃",
+          "kickoff": "2026-12-23T17:30:00.000+08:00",
+          "side": "AWAY",
+          "team": "柏雷素爾",
+          "open_odds": 2.6,
+          "close_odds": 1.0,
+          "drop_pct": 61.54,
+          "price_rank": 3,
+          "won": true,
+          "settled": true,
+          "score": "1-3",
+          "smart_money": true,
+          "smart_reason": "開賽前累積跌幅 61.5%",
+          "flat_pnl": 0.0,
+          "reason": "開賽前累積跌幅 61.5%"
+        }
+      ]
     },
     "false_favorites": {
-      "count": 0,
-      "picks": []
+      "count": 2,
+      "picks": [
+        {
+          "race_id": "FB0882",
+          "match": "FC橫濱 vs 橫濱水手",
+          "team": "橫濱水手",
+          "side": "AWAY",
+          "odds": 2.37,
+          "score": "0-0",
+          "price_rank": 2
+        },
+        {
+          "race_id": "FB0893",
+          "match": "鹿島鹿角 vs 清水心跳",
+          "team": "鹿島鹿角",
+          "side": "HOME",
+          "odds": 1.72,
+          "score": "0-0",
+          "price_rank": 1
+        }
+      ]
     },
     "stealth_winners": {
       "count": 0,
@@ -28,26 +86,57 @@
       "count": 0,
       "picks": []
     },
-    "side_leaderboard": [],
-    "league_leaderboard": [],
+    "side_leaderboard": [
+      {
+        "side": "AWAY",
+        "label": "客隊",
+        "bets": 4,
+        "wins": 2,
+        "smart_bets": 2,
+        "smart_wins": 2,
+        "conversion_pct": 100.0,
+        "win_rate_pct": 50.0
+      },
+      {
+        "side": "HOME",
+        "label": "主隊",
+        "bets": 4,
+        "wins": 0,
+        "smart_bets": 0,
+        "smart_wins": 0,
+        "conversion_pct": null,
+        "win_rate_pct": 0.0
+      }
+    ],
+    "league_leaderboard": [
+      {
+        "league": "日本天皇盃",
+        "bets": 8,
+        "wins": 2,
+        "smart_bets": 2,
+        "smart_wins": 2,
+        "conversion_pct": 100.0,
+        "win_rate_pct": 25.0
+      }
+    ],
     "bias_summary": [
       {
         "band": "rank1",
         "label": "熱門（排頭 1）",
-        "bets": 0,
-        "wins": 0,
-        "win_rate_pct": null,
+        "bets": 2,
+        "wins": 1,
+        "win_rate_pct": 50.0,
         "home_wins": 0,
-        "away_wins": 0
+        "away_wins": 1
       },
       {
         "band": "rank2_3",
         "label": "次熱（排 2–3）",
-        "bets": 0,
-        "wins": 0,
-        "win_rate_pct": null,
+        "bets": 6,
+        "wins": 1,
+        "win_rate_pct": 16.67,
         "home_wins": 0,
-        "away_wins": 0
+        "away_wins": 1
       },
       {
         "band": "rank4plus",
@@ -60,6 +149,6 @@
       }
     ]
   },
-  "narrative_zh": "【2026-12-26_L89A76F59】共 4 場，已開賽 0 場。\n本場未見符合跌幅門檻的聰明錢訊號（或尚未有完整賠率時間序列）。\n沒有低於 2.8 倍的大熱倒灶。\n檔位偏差：熱門（排頭 1） 0/0（—）；次熱（排 2–3） 0/0（—）；冷門（排 4 或之後） 0/0（—）。\n數據只作盤口分析參考，並非投注建議；請以馬會官方公布為準。",
-  "generated_at": "2026-12-22T18:59:35+08:00"
+  "narrative_zh": "【2026-12-23_LC09E27F4】共 4 場，已開賽 8 場。\n聰明錢（賠率跌幅 ≥20%）共 2 注，命中 2 注，命中率 100.0%，以每注 $100 平注計，ROI +0.00%，盈虧 $0.0。\n・廣島三箭 vs 大阪飛腳｜大阪飛腳（開賽前累積跌幅 66.8%），賠率 4.4 → 1.46，勝。\n・町田澤維亞 vs 柏雷素爾｜柏雷素爾（開賽前累積跌幅 61.5%），賠率 2.6 → 1.0，勝。\n大熱倒灶共 2 注（賠率 < 2.8）：\n・FC橫濱 vs 橫濱水手｜橫濱水手 賠率 2.37，賽果 0-0。\n・鹿島鹿角 vs 清水心跳｜鹿島鹿角 賠率 1.72，賽果 0-0。\n臨場起飛榜：客隊 聰明錢 2/2 注（轉化率 100.0%），整體勝率 50.0%。\n聯賽榜頭名：日本天皇盃，聰明錢 2/2 注，勝率 25.0%。\n檔位偏差：熱門（排頭 1） 1/2（50%）；次熱（排 2–3） 1/6（17%）；冷門（排 4 或之後） 0/0（—）。\n數據只作盤口分析參考，並非投注建議；請以馬會官方公布為準。",
+  "generated_at": "2026-12-23T19:09:58+08:00"
 }
