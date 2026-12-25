@@ -208,8 +208,13 @@ def append_odds_history(comparisons: list[dict], captured_at: str) -> None:
             loaded = existing.get("snapshots") if isinstance(existing, dict) else existing
             if isinstance(loaded, list):
                 rows = [r for r in loaded if isinstance(r, dict)]
-        except Exception:
-            rows = []
+        except Exception as e:
+            # Never overwrite a corrupt history with an empty list: that
+            # silently destroys months of sweeps. Back it up and fail loud.
+            backup = path.with_suffix(".json.corrupt")
+            backup.write_bytes(path.read_bytes())
+            raise RuntimeError(
+                f"odds_history.json 損壞，已備份到 {backup.name}，拒絕覆寫: {e}") from e
 
     seen = {(r.get("race_id"), r.get("horse_no"), r.get("captured_at")) for r in rows}
     added = 0
