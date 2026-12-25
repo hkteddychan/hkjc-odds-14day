@@ -532,28 +532,38 @@ def consensus(books: list[dict]) -> dict | None:
 
 
 def match_tipsme(hk: dict, schedules: list[dict]) -> dict | None:
+    """Pair HKJC match with Tipsme schedule. Hard conditions, 寧缺勿錯:
+    same normalised teams, kickoff within 30 minutes (same HKT date implied),
+    and league must agree when both sides state one. Missing/unparseable
+    kickoff on either side rejects the pairing."""
     h = norm(hk.get("home_ch")); a = norm(hk.get("away_ch"))
     if not h or not a:
         return None
     ko = parse_kickoff(hk.get("kickOffTime"))
+    if ko is None:
+        return None
+    hk_leagues = {norm(hk.get(k)) for k in ("league_ch", "league_en", "league") if norm(hk.get(k))}
     best = None
+    best_diff = None
     for s in schedules:
-        if norm(s.get("home")) == h and norm(s.get("away")) == a:
-            if best is None:
-                best = s
-                continue
-            # prefer closest kickoff
-            st = s.get("fullMatchTime")
-            if ko and st:
-                try:
-                    sd = datetime.fromisoformat(st).replace(tzinfo=HKT)
-                    bd = datetime.fromisoformat(best["fullMatchTime"]).replace(tzinfo=HKT)
-                    if abs((sd - ko).total_seconds()) < abs((bd - ko).total_seconds()):
-                        best = s
-                except Exception:
-                    pass
+        if norm(s.get("home")) != h or norm(s.get("away")) != a:
+            continue
+        st = s.get("fullMatchTime")
+        if not st:
+            continue
+        try:
+            sd = datetime.fromisoformat(str(st)).replace(tzinfo=HKT)
+        except Exception:
+            continue
+        diff = abs((sd - ko).total_seconds())
+        if diff > 30 * 60:
+            continue
+        s_league = norm(s.get("league") or s.get("leagueName") or s.get("tournament"))
+        if hk_leagues and s_league and s_league not in hk_leagues:
+            continue
+        if best is None or diff < best_diff:
+            best, best_diff = s, diff
     return best
-
 
 def main() -> None:
     ap = argparse.ArgumentParser()
