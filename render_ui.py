@@ -762,6 +762,30 @@ document.addEventListener('DOMContentLoaded', () => {
 """
 
 
+STALE_AFTER_HOURS = 2
+
+def staleness_banner(meta: dict, now: datetime | None = None) -> str:
+    """Warn loudly when odds data is older than STALE_AFTER_HOURS.
+
+    GitHub schedule can delay hours; a page that only prints its update
+    time lets stale odds pass as live. Missing/unparseable time = stale.
+    """
+    now = now or datetime.now(HKT)
+    raw = re.sub(r"（香港時間）\s*$", "", str((meta or {}).get("generated_at_hkt") or "")).strip()
+    age_h = None
+    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M"):
+        try:
+            age_h = (now - datetime.strptime(raw, fmt).replace(tzinfo=HKT)).total_seconds() / 3600
+            break
+        except Exception:
+            continue
+    if age_h is not None and age_h <= STALE_AFTER_HOURS:
+        return ""
+    age_txt = f"約 {age_h:.1f} 小時前" if age_h is not None else "更新時間不明"
+    return ('<div class="alert alert-danger" role="alert" style="font-weight:700">'
+            f'⚠️ 數據已過期（{age_txt}更新）：賠率可能已變，唔好跟呢頁落注。</div>')
+
+
 def render_page(model: dict, meta: dict | None = None,
                 history: dict | None = None) -> str:
     meta = meta or {}
@@ -869,6 +893,8 @@ def render_page(model: dict, meta: dict | None = None,
     <strong>{n_os}</strong> 場有外圍比較（覆蓋率 <strong>{cov_pct}%</strong>）·
     <strong>{n_movers}</strong> 個賠率異動 · 更新 <strong>{esc(gen)}（香港時間）</strong>
   </div></div>
+
+  {staleness_banner(meta)}
 
   <div class="panel on" id="p-live">
     <div class="pills" id="pills"></div>
