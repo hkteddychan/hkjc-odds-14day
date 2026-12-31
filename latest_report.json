@@ -1,61 +1,32 @@
 {
-  "meeting_id": "2026-12-30_L942A9DEF",
+  "meeting_id": "2027-01-02_L5E3092CE",
   "summary": {
-    "meeting_id": "2026-12-30_L942A9DEF",
-    "generated_at": "2026-12-30T19:32:07+08:00",
-    "matches": 2,
-    "settled_matches": 4,
+    "meeting_id": "2027-01-02_L5E3092CE",
+    "generated_at": "2026-12-31T19:57:23+08:00",
+    "matches": 3,
+    "settled_matches": 2,
     "smart_money": {
-      "bets": 1,
+      "bets": 0,
       "wins": 0,
-      "strike_rate_pct": 0.0,
+      "strike_rate_pct": null,
       "flat_stake": 100.0,
-      "staked": 570.0,
+      "staked": 0,
       "returned": 0,
-      "pnl": -570.0,
-      "roi_pct": -100.0,
-      "picks": [
-        {
-          "race_id": "FB1017",
-          "match": "武里南聯 vs 巴吞聯",
-          "league": "泰國甲組聯賽",
-          "kickoff": "2026-12-30T19:00:00.000+08:00",
-          "side": "AWAY",
-          "team": "巴吞聯",
-          "open_odds": 8.5,
-          "close_odds": 5.7,
-          "drop_pct": 32.94,
-          "price_rank": 3,
-          "won": false,
-          "settled": true,
-          "score": "0-0",
-          "smart_money": true,
-          "smart_reason": "開賽前累積跌幅 32.9%",
-          "flat_pnl": -100.0,
-          "reason": "開賽前累積跌幅 32.9%"
-        }
-      ]
+      "pnl": 0,
+      "roi_pct": null,
+      "picks": []
     },
     "false_favorites": {
-      "count": 2,
+      "count": 1,
       "picks": [
         {
-          "race_id": "FB1016",
-          "match": "清萊聯 vs 泰港",
-          "team": "泰港",
+          "race_id": "FB1105",
+          "match": "卡利亞里 vs 熱拿亞",
+          "team": "熱拿亞",
           "side": "AWAY",
-          "odds": 2.2,
-          "score": "0-0",
-          "price_rank": 1
-        },
-        {
-          "race_id": "FB1017",
-          "match": "武里南聯 vs 巴吞聯",
-          "team": "武里南聯",
-          "side": "HOME",
-          "odds": 1.54,
-          "score": "0-0",
-          "price_rank": 1
+          "odds": 2.66,
+          "score": "2-0",
+          "price_rank": 2
         }
       ]
     },
@@ -64,56 +35,66 @@
       "picks": []
     },
     "drifters": {
-      "count": 0,
-      "picks": []
+      "count": 1,
+      "picks": [
+        {
+          "race_id": "FB1105",
+          "match": "卡利亞里 vs 熱拿亞",
+          "team": "卡利亞里",
+          "side": "HOME",
+          "odds": 2.52,
+          "drift_pct": 29.9,
+          "score": "2-0"
+        }
+      ]
     },
     "side_leaderboard": [
       {
         "side": "HOME",
         "label": "主隊",
-        "bets": 2,
+        "bets": 1,
+        "wins": 1,
+        "smart_bets": 0,
+        "smart_wins": 0,
+        "conversion_pct": null,
+        "win_rate_pct": 100.0
+      },
+      {
+        "side": "AWAY",
+        "label": "客隊",
+        "bets": 1,
         "wins": 0,
         "smart_bets": 0,
         "smart_wins": 0,
         "conversion_pct": null,
         "win_rate_pct": 0.0
-      },
-      {
-        "side": "AWAY",
-        "label": "客隊",
-        "bets": 2,
-        "wins": 0,
-        "smart_bets": 1,
-        "smart_wins": 0,
-        "conversion_pct": 0.0,
-        "win_rate_pct": 0.0
       }
     ],
     "league_leaderboard": [
       {
-        "league": "泰國甲組聯賽",
-        "bets": 4,
-        "wins": 0,
-        "smart_bets": 1,
+        "league": "意大利甲組聯賽",
+        "bets": 2,
+        "wins": 1,
+        "smart_bets": 0,
         "smart_wins": 0,
-        "conversion_pct": 0.0,
-        "win_rate_pct": 0.0
+        "conversion_pct": null,
+        "win_rate_pct": 50.0
       }
     ],
     "bias_summary": [
       {
         "band": "rank1",
         "label": "熱門（排頭 1）",
-        "bets": 2,
-        "wins": 0,
-        "win_rate_pct": 0.0,
-        "home_wins": 0,
+        "bets": 1,
+        "wins": 1,
+        "win_rate_pct": 100.0,
+        "home_wins": 1,
         "away_wins": 0
       },
       {
         "band": "rank2_3",
         "label": "次熱（排 2–3）",
-        "bets": 2,
+        "bets": 1,
         "wins": 0,
         "win_rate_pct": 0.0,
         "home_wins": 0,
@@ -130,6 +111,6 @@
       }
     ]
   },
-  "narrative_zh": "【2026-12-30_L942A9DEF】共 2 場，已開賽 4 場。\n聰明錢（賠率跌幅 ≥20%）共 1 注，命中 0 注，命中率 0.0%，以每注 $100 平注計，ROI -100.00%，盈虧 $-570.0。\n・武里南聯 vs 巴吞聯｜巴吞聯（開賽前累積跌幅 32.9%），賠率 8.5 → 5.7，未勝。\n大熱倒灶共 2 注（賠率 < 2.8）：\n・清萊聯 vs 泰港｜泰港 賠率 2.2，賽果 0-0。\n・武里南聯 vs 巴吞聯｜武里南聯 賠率 1.54，賽果 0-0。\n臨場起飛榜：主隊 聰明錢 0/0 注（轉化率 None%），整體勝率 0.0%。\n聯賽榜頭名：泰國甲組聯賽，聰明錢 0/1 注，勝率 0.0%。\n檔位偏差：熱門（排頭 1） 0/2（0%）；次熱（排 2–3） 0/2（0%）；冷門（排 4 或之後） 0/0（—）。\n數據只作盤口分析參考，並非投注建議；請以馬會官方公布為準。",
-  "generated_at": "2026-12-30T19:32:07+08:00"
+  "narrative_zh": "【2027-01-02_L5E3092CE】共 3 場，已開賽 2 場。\n本場未見符合跌幅門檻的聰明錢訊號（或尚未有完整賠率時間序列）。\n大熱倒灶共 1 注（賠率 < 2.8）：\n・卡利亞里 vs 熱拿亞｜熱拿亞 賠率 2.66，賽果 2-0。\n回飛馬共 1 注（賠率反彈 ≥ 25% 仍勝出）：\n・卡利亞里 vs 熱拿亞｜卡利亞里 反彈 29.9%，賽果 2-0。\n臨場起飛榜：主隊 聰明錢 0/0 注（轉化率 None%），整體勝率 100.0%。\n聯賽榜頭名：意大利甲組聯賽，聰明錢 0/0 注，勝率 50.0%。\n檔位偏差：熱門（排頭 1） 1/1（100%）；次熱（排 2–3） 0/1（0%）；冷門（排 4 或之後） 0/0（—）。\n數據只作盤口分析參考，並非投注建議；請以馬會官方公布為準。",
+  "generated_at": "2026-12-31T19:57:23+08:00"
 }
